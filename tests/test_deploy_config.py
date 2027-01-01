@@ -66,8 +66,10 @@ def test_nginx_routes_use_try_files_without_autoindex():
 
 def test_dockerfile_is_multi_stage_python_builder_and_nginx_runtime():
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
-    assert "FROM python:3.11-slim AS builder" in dockerfile
-    assert "FROM nginx:1.27-alpine AS runtime" in dockerfile
+    assert "ARG REGISTRY=docker.io" in dockerfile
+    assert "FROM ${REGISTRY}/library/python:3.11-slim AS builder" in dockerfile
+    assert "FROM ${REGISTRY}/library/nginx:1.27-alpine AS runtime" in dockerfile
+    assert "docker/dockerfile:1" not in dockerfile  # 避免 buildx 额外拉 frontend 镜像
     assert "ARG PIP_INDEX_URL=https://pypi.org/simple" in dockerfile
     assert '-i "${PIP_INDEX_URL}" -r requirements.txt' in dockerfile
     assert "COPY build.py ./" in dockerfile
@@ -122,6 +124,17 @@ def test_deploy_script_builds_runs_idempotently_with_port_fallback_and_healthche
     # 不盲目删除他人容器:只清理同名容器
     assert 'docker rm -f "${APP}"' in script
     assert "docker system prune" not in script
+
+
+def test_deploy_script_falls_back_across_base_image_registries():
+    script = DEPLOY_SH.read_text(encoding="utf-8")
+    assert "IMAGE_REGISTRY" in script
+    assert "REGISTRY_CANDIDATES" in script
+    assert "--build-arg REGISTRY=" in script
+    for mirror in ("docker.m.daocloud.io", "docker.1ms.run", "mirror.ccs.tencentyun.com"):
+        assert mirror in script
+    # 候选源全部失败才中止,不能静默用旧镜像继续
+    assert "所有基础镜像源均构建失败" in script
 
 
 def test_ci_workflow_triggers_and_quality_steps():

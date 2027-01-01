@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 远程部署脚本(在服务器 /opt/webview 下执行,幂等可重跑,失败即停)。
-# 环境变量可覆盖:APP / DEPLOY_DIR / PORT_START / PORT_MAX / PIP_INDEX_URL / APP_HOST
+# 环境变量可覆盖:APP / DEPLOY_DIR / PORT_START / PORT_MAX / PIP_INDEX_URL / APP_HOST / IMAGE_REGISTRY
 set -euo pipefail
 
 APP="${APP:-webview}"
@@ -10,11 +10,37 @@ PORT_MAX="${PORT_MAX:-8010}"
 CONTAINER_PORT=8005
 PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}"
 APP_HOST="${APP_HOST:-localhost}"
+IMAGE_REGISTRY="${IMAGE_REGISTRY:-}"
 
 cd "$DEPLOY_DIR"
 
-echo ">> 构建镜像 ${APP}:latest (PIP_INDEX_URL=${PIP_INDEX_URL})"
-docker build --build-arg PIP_INDEX_URL="${PIP_INDEX_URL}" -t "${APP}:latest" .
+# 基础镜像源:显式指定 IMAGE_REGISTRY 时只用它;否则按候选顺序回退(Docker Hub 不可达时走国内镜像)。
+if [ -n "$IMAGE_REGISTRY" ]; then
+  REGISTRY_CANDIDATES=("$IMAGE_REGISTRY")
+else
+  REGISTRY_CANDIDATES=(
+    "docker.io"
+    "docker.m.daocloud.io"
+    "docker.1ms.run"
+    "docker.xuanyuan.me"
+    "mirror.ccs.tencentyun.com"
+  )
+fi
+
+build_ok=0
+for reg in "${REGISTRY_CANDIDATES[@]}"; do
+  echo ">> 构建镜像 ${APP}:latest (镜像源=${reg}, PIP_INDEX_URL=${PIP_INDEX_URL})"
+  if docker build \
+      --build-arg REGISTRY="${reg}" \
+      --build-arg PIP_INDEX_URL="${PIP_INDEX_URL}" \
+      -t "${APP}:latest" .; then
+    build_ok=1
+    echo ">> 镜像构建成功(基础镜像源: ${reg})"
+    break
+  fi
+  echo "!! 基础镜像源 ${reg} 构建失败,尝试下一个" >&2
+done
+[ "$build_ok" = "1" ] || { echo "所有基础镜像源均构建失败,部署中止" >&2; exit 1; }
 
 # 先移除自身旧容器,再挑端口:重复部署时优先保持原端口,不误删他人容器。
 docker rm -f "${APP}" >/dev/null 2>&1 || true
