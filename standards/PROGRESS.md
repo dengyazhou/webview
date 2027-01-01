@@ -8,9 +8,9 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A 工程骨架已完成,待确认后进入模块 B`
-- **上一步完成**:第①步建仓 dengyazhou/webview(public)、Secrets 已配置;第②步创建 Issue #1 并切出 `feature/1-project-webview`;模块 A:pyproject.toml、requirements*.txt、.dockerignore、.gitignore、README、本地 .venv(Python 3.11 + ruff 0.17.8 + pytest 8.4.2)。
-- **下一步 (TODO 第一条)**:模块 B `webview/scanner.py` + 单测。
+- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A 工程骨架、模块 B scanner 已完成(26 测试通过,scanner 覆盖率 91%),待确认后进入模块 C`
+- **上一步完成**:模块 B `webview/scanner.py`(项目发现、文件树、文件分类、隐藏项/越界符号链接/不可读文件跳过、统计)+ `tests/test_scanner.py` 26 用例;修正文档:示例项目实际为 86 文件 / 19 个子目录(此前 21 含根路径与 `.`)。
+- **下一步 (TODO 第一条)**:模块 C `webview/urls.py` + 单测。
 
 ---
 
@@ -18,7 +18,7 @@
 
 ### 第 0 批 · 需求与方案确认
 - [x] 读取 `standards/README.md`、`00`~`06` 并复述理解
-- [x] 勘察 `project/` 现状:1 个项目(`第十三章 基于A2A旅行智能助手（多智能体）`),86 文件 / 21 目录 / 8.7 MB,MkDocs Material 静态站点
+- [x] 勘察 `project/` 现状:1 个项目(`第十三章 基于A2A旅行智能助手（多智能体）`),86 文件 / 19 子目录 / 8.7 MB,MkDocs Material 静态站点
 - [x] 初版方案(Streamlit + iframe)评估后**否决**,切换为「Python 生成索引 + nginx 静态托管」
 - [x] 重写 `00-project-context.md`、`01-requirements.md`(US-1~US-5,含移动端验收)、`PROGRESS.md`
 - [ ] **等用户确认**:GitHub 仓库归属/可见性、`SSH_HOST`、`SSH_USER`、`project/` 是否随仓库提交
@@ -36,7 +36,7 @@
 
 ### 第 3 批 · 第 ③ 步 模块化开发(逐模块汇报 + 确认门 3)
 - [x] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
-- [ ] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
+- [x] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
 - [ ] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
 - [ ] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
 - [ ] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
@@ -66,7 +66,7 @@
 | 2027-01-01 | 技术栈:Python 3.11(构建期生成器,标准库)+ `nginx:alpine` 运行时 + pytest + ruff + Docker 多阶段,端口 8005 | 用户目标是把内容放服务器、手机查看;nginx 原生托管最稳最快,运行镜像极小,无运行时 Python 进程 |
 | 2027-01-01 | 放弃 Streamlit + iframe 方案(原 ADR 被本条取代) | 手机端 iframe 双层滚动/高度裁切、`enableStaticServing` 非公开能力、镜像大启动慢;与「完整展示静态 HTML」目标不匹配 |
 | 2027-01-01 | 项目发现采用构建期**动态扫描** `project/` 一级子目录,生成静态首页卡片 | 需求「有几个项目就生成几个」,新增文件夹零改代码,仅需重新构建 |
-| 2027-01-01 | 每个项目额外生成文件清单页(含嵌套目录/文件大小/链接),不依赖 nginx autoindex | 手机端可读、可控样式、能统计 86 文件/21 目录并验收,同时支持无 index.html 的项目 |
+| 2027-01-01 | 每个项目额外生成文件清单页(含嵌套目录/文件大小/链接),不依赖 nginx autoindex | 手机端可读、可控样式、能统计 86 文件/19 子目录并验收,同时支持无 index.html 的项目 |
 | 2027-01-01 | 健康检查使用 nginx 独立 `/healthz` 返回 200 `ok` | 不依赖磁盘页面,CD 判断明确 |
 | 2027-01-01 | `project/`(8.7 MB 公开教学素材)随仓库进 Git;`dist/` 生成物不入库 | 保证 CI/CD 构建时数据齐全、部署自包含(待用户最终确认) |
 
@@ -82,6 +82,8 @@
 - **Docker 多阶段与构建上下文**:`Dockerfile` 中 build 阶段需 `COPY project/` 与 `webview/`、`build.py`;`.dockerignore` 必须排除 `dist/`(避免旧产物进镜像)但**不能排除 `project/`**。
 - **CD 端口占用**:`docker run` 报 `port is already allocated`(exit 125)时按 `05` 第 4 节在 8005-8010 区间回退,不要删除他人容器;健康检查需短重试等待 nginx 就绪。
 - **路径穿越**:生成器遇到 `..`、绝对路径、指向 `project/` 外的符号链接必须忽略/报错,禁止把根目录外文件写入清单或产物(单测覆盖)。
+- **本机沙箱 pytest `tmp_path` 报 `FileExistsError`**:本机 WorkBuddy 沙箱拦截 `/var/folders/.../pytest-of-*` 目录创建导致 `tmp_path` fixture 在 setup 失败;解决:本地跑测试加 `--basetemp=.pytest-tmp`(已进 `.gitignore`/`.dockerignore`),CI Linux runner 不受影响;验证:26 passed。
+- **目录统计口径**:`find . -type d | wc -l` 含根路径与 `.` 会多算 2(示例项目得 21,实际子目录 19);`file_count` 只算可见文件(隐藏文件不计)。验证:scanner 真实项目冒烟测试断言 86 文件 / 19 子目录。
 - **构建产物与 Git**:`dist/`、`__pycache__/`、`.pytest_cache/`、`.ruff_cache/` 必须进 `.gitignore`。
 
 ---

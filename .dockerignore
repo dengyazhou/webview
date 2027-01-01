@@ -9,6 +9,7 @@ __pycache__
 .ruff_cache
 .coverage
 htmlcov
+.pytest-tmp
 standards
 tests
 requirements-dev.txt
