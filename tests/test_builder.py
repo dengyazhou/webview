@@ -102,12 +102,13 @@ def test_render_index_escapes_names_and_links_to_project_and_files():
     assert "文件清单" in page
 
 
-def test_render_index_without_index_shows_files_entry_only():
+def test_render_index_without_index_still_has_open_project_entry():
     project = _fake_project(name="plain", has_index=False)
     page = render_index([project], "")
-    assert "查看文件清单" in page
-    assert "无 index.html" in page
-    assert "打开项目" not in page
+    assert "无 index.html" not in page
+    assert "打开项目" in page
+    assert "文件清单" in page
+    assert 'href="/projects/plain/"' in page
 
 
 def test_render_index_respects_base_path():
@@ -163,10 +164,58 @@ def test_render_files_page_renders_nested_tree_and_links():
     assert "打开项目首页" in page
 
 
-def test_render_files_page_without_index_hides_open_home_button():
+def test_render_files_page_without_index_still_links_open_home():
     page = render_files_page(_fake_project(name="plain", has_index=False, tree=[]), "")
-    assert "打开项目首页" not in page
+    assert "打开项目首页" in page
+    assert 'href="/projects/plain/"' in page
     assert "该项目文件夹为空" in page
+
+
+def test_render_fallback_index_generates_quick_start_links():
+    tree = [
+        TreeNode(
+            name="第一章",
+            rel_path="第一章",
+            is_dir=True,
+            kind="dir",
+            children=[
+                TreeNode(
+                    name="01-介绍.html",
+                    rel_path="第一章/01-介绍.html",
+                    is_dir=False,
+                    kind="html",
+                    size=10,
+                ),
+                TreeNode(
+                    name="pic.png",
+                    rel_path="第一章/pic.png",
+                    is_dir=False,
+                    kind="image",
+                    size=10,
+                ),
+            ],
+        ),
+        TreeNode(
+            name="各章反馈.html",
+            rel_path="各章反馈.html",
+            is_dir=False,
+            kind="html",
+            size=10,
+        ),
+        TreeNode(name="notes.md", rel_path="notes.md", is_dir=False, kind="text", size=10),
+    ]
+    page = builder.render_fallback_index(
+        _fake_project(name="plain", has_index=False, tree=tree), "/base"
+    )
+
+    assert "快速开始" in page
+    assert "查看完整文件清单" in page
+    assert 'href="/base/files/plain.html"' in page
+    assert (
+        'href="/base/projects/plain/%E7%AC%AC%E4%B8%80%E7%AB%A0/01-%E4%BB%8B%E7%BB%8D.html"' in page
+    )
+    assert 'href="/base/projects/plain/%E5%90%84%E7%AB%A0%E5%8F%8D%E9%A6%88.html"' in page
+    assert "notes.md" not in page
 
 
 def test_render_404_links_home():
@@ -210,9 +259,16 @@ def test_build_site_generates_pages_and_copies_visible_files(tmp_path):
     assert not (dist / "stale.txt").exists()
     assert (dist / "files" / "站点 A.html").is_file()
     assert (dist / "files" / "无首页 B.html").is_file()
+    fallback = (dist / "projects" / "无首页 B" / "index.html").read_text(encoding="utf-8")
+    assert (
+        "快速开始" in fallback
+        and 'href="/base/files/%E6%97%A0%E9%A6%96%E9%A1%B5%20B.html"' in fallback
+    )
+    assert not (project_root / "无首页 B" / "index.html").exists()
     index_html = (dist / "index.html").read_text(encoding="utf-8")
     assert "站点 A" in index_html and "无首页 B" in index_html
-    assert 'href="/base/files/%E6%97%A0%E9%A6%96%E9%A1%B5%20B.html"' in index_html
+    assert "无 index.html" not in index_html
+    assert 'href="/base/projects/%E6%97%A0%E9%A6%96%E9%A1%B5%20B/"' in index_html
     files_html = (dist / "files" / "无首页 B.html").read_text(encoding="utf-8")
     assert "readme.md" in files_html
     assert 'href="/base/projects/%E6%97%A0%E9%A6%96%E9%A1%B5%20B/readme.md"' in files_html
@@ -306,8 +362,11 @@ def test_build_site_real_project_smoke(tmp_path):
         dirs_count = sum(1 for p in entries if p.is_dir())
         files_page = (dist / "files" / f"{name}.html").read_text(encoding="utf-8")
         assert f"共 {files_count} 个文件 · {dirs_count} 个目录" in files_page
-        if (src / "index.html").is_file():
-            assert (dist / "projects" / name / "index.html").is_file()
+        assert (dist / "projects" / name / "index.html").is_file()
+        if not (src / "index.html").is_file():
+            assert "快速开始" in (dist / "projects" / name / "index.html").read_text(
+                encoding="utf-8"
+            )
 
     assert "第二章：项目技术" in (
         dist / "files" / "第十三章 基于A2A旅行智能助手（多智能体）.html"

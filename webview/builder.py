@@ -18,7 +18,7 @@ from webview.urls import (
     file_url,
     join_url,
     normalize_base_path,
-    project_entry_url,
+    project_base_url,
     project_files_url,
     resolve_under,
 )
@@ -74,6 +74,7 @@ main { max-width: 860px; margin: 0 auto; }
 a { color: var(--accent); }
 header.page-head { margin-bottom: 16px; }
 header.page-head h1 { font-size: 1.35rem; margin: 0 0 6px; }
+h2 { font-size: 1.05rem; margin: 18px 0 8px; }
 header.page-head p { margin: 0; color: var(--muted); }
 .cards { display: grid; gap: 14px; }
 .card {
@@ -197,22 +198,17 @@ def render_index(projects: list[Project], base_path: str = "") -> str:
     cards: list[str] = []
     for project in projects:
         name = _escape(project.name)
-        entry_url = _escape(project_entry_url(project.name, project.has_index, base_path))
+        # 无 index.html 的项目在构建期会生成兼容入口页,因此统一指向项目根。
+        entry_url = _escape(project_base_url(project.name, base_path))
         files_url = _escape(project_files_url(project.name, base_path))
         summary = (
             f"{project.file_count} 个文件 · {project.dir_count} 个目录 · "
             f"{human_size(project.total_bytes)}"
         )
-        if project.has_index:
-            actions = (
-                f'<a class="btn primary" href="{entry_url}">打开项目</a>'
-                f'<a class="btn" href="{files_url}">文件清单</a>'
-            )
-        else:
-            actions = (
-                f'<a class="btn primary" href="{files_url}">查看文件清单</a>'
-                '<span class="badge">无 index.html</span>'
-            )
+        actions = (
+            f'<a class="btn primary" href="{entry_url}">打开项目</a>'
+            f'<a class="btn" href="{files_url}">文件清单</a>'
+        )
         cards.append(
             '<article class="card">\n'
             f"  <h2>{name}</h2>\n"
@@ -256,6 +252,54 @@ def _render_tree_nodes(nodes: list[TreeNode], project_name: str, base_path: str)
     return '<ul class="tree">' + "".join(items) + "</ul>"
 
 
+def _first_html(node: TreeNode) -> TreeNode | None:
+    """返回目录树中第一个 HTML 文件节点(深度优先)。"""
+    if not node.is_dir:
+        return node if node.kind == "html" else None
+    for child in node.children:
+        found = _first_html(child)
+        if found is not None:
+            return found
+    return None
+
+
+def render_fallback_index(project: Project, base_path: str = "") -> str:
+    """为缺少 index.html 的项目生成兼容入口页:快速章节入口 + 完整文件清单。
+
+    生成的页面写入 dist/projects/<项目名>/index.html,不修改源 project/ 目录。
+    """
+    home_url = _escape(_home_url(base_path))
+    files_url = _escape(project_files_url(project.name, base_path))
+    name = _escape(project.name)
+
+    quick_links: list[str] = []
+    for node in project.tree:
+        target = _first_html(node) if node.is_dir else (node if node.kind == "html" else None)
+        if target is None:
+            continue
+        url = _escape(file_url(project.name, target.rel_path, base_path))
+        label = _escape(node.name if node.is_dir else node.name.removesuffix(".html"))
+        quick_links.append(f'<li><a href="{url}">{label}</a></li>')
+        if len(quick_links) >= 40:
+            break
+
+    links_html = '<ul class="tree">' + "".join(quick_links) + "</ul>" if quick_links else ""
+    body = (
+        f'<a class="back-link" href="{home_url}">&larr; 返回项目列表</a>\n'
+        f'<header class="page-head"><h1>{name}</h1>'
+        f"<p>共 {project.file_count} 个文件 · {project.dir_count} 个目录 · "
+        f"{_escape(human_size(project.total_bytes))}</p></header>\n"
+        '<div class="actions" style="margin-bottom:14px">'
+        f'<a class="btn primary" href="{files_url}">查看完整文件清单</a></div>\n'
+        "<h2>快速开始</h2>\n"
+        + (
+            links_html
+            or '<div class="empty">该项目暂无可直接打开的 HTML 页面,请查看文件清单。</div>'
+        )
+    )
+    return render_page(f"{project.name} · 项目入口", body, base_path)
+
+
 def render_files_page(project: Project, base_path: str = "") -> str:
     """生成单个项目的文件清单页(完整目录树 + 可点击文件链接)。"""
     home_url = _escape(_home_url(base_path))
@@ -268,13 +312,11 @@ def render_files_page(project: Project, base_path: str = "") -> str:
         tree_html = _render_tree_nodes(project.tree, project.name, base_path)
     else:
         tree_html = '<div class="empty">该项目文件夹为空</div>'
-    actions = ""
-    if project.has_index:
-        entry = _escape(project_entry_url(project.name, True, base_path))
-        actions = (
-            '<div class="actions" style="margin-bottom:14px">'
-            f'<a class="btn primary" href="{entry}">打开项目首页</a></div>\n'
-        )
+    entry = _escape(project_base_url(project.name, base_path))
+    actions = (
+        '<div class="actions" style="margin-bottom:14px">'
+        f'<a class="btn primary" href="{entry}">打开项目首页</a></div>\n'
+    )
     body = (
         f'<a class="back-link" href="{home_url}">&larr; 返回项目列表</a>\n'
         f'<header class="page-head"><h1>{name}</h1><p>{_escape(summary)}</p></header>\n'
@@ -347,6 +389,11 @@ def build_site(project_root: Path, dist_dir: Path, base_path: str = "") -> Build
         copied, skipped = _copy_project(project, dest_project)
         copied_total += copied
         skipped_total += skipped
+        if not project.has_index:
+            # 兼容缺少 index.html 的项目:生成入口页,使卡片链接和目录 URL 都可正常访问。
+            (dest_project / "index.html").write_text(
+                render_fallback_index(project, normalized_base), encoding="utf-8"
+            )
 
     files_dir = resolve_under(dist_dir, "files")
     files_dir.mkdir(parents=True, exist_ok=True)
@@ -375,6 +422,7 @@ __all__ = [
     "build_site",
     "human_size",
     "render_404",
+    "render_fallback_index",
     "render_files_page",
     "render_index",
     "render_page",
