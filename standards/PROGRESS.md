@@ -8,10 +8,10 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ⑥ 步 CD 首次运行失败(服务器无法直连 Docker Hub 拉基础镜像),修复分支 fix/3-docker-registry-fallback 本地完成,待推 PR`
-- **上一步完成**:PR #2 已合并(5238f4c);CD run 53106123780 中 Checkout/Prepare SSH/Sync code 成功,`Build and deploy on server` 在 `FROM python:3.11-slim` 处失败:`failed to resolve reference docker.io/library/python:3.11-slim ... connect: connection refused`。修复:Dockerfile 增加 `ARG REGISTRY=docker.io` 且两处 FROM 用 `${REGISTRY}/library/...`,去掉 `# syntax=`;`deploy.sh` 支持 `IMAGE_REGISTRY` 显式指定与 5 个候选镜像源回退(docker.io → docker.m.daocloud.io → docker.1ms.run → docker.xuanyuan.me → mirror.ccs.tencentyun.com);本地桩程序验证回退逻辑通过,测试 115 passed。
-- **下一步 (TODO 第一条)**:push 修复分支并开 PR → 合并 → 观察 CD 再次运行,确认最终端口、访问地址与 `/healthz`。
-- **阻塞项**:等待用户合并修复 PR。
+- **阶段**:`第 ⑥ 步 CD 部署成功,站点已在公网 8005 端口运行;完整 CI+CD 链路跑通`
+- **上一步完成**:PR #4 合并后 CD run 53107294665 全部通过(1m14s)。`docker.io` 构造失败后自动回退到 `docker.m.daocloud.io`,镜像构建成功,容器 `webview` 启动在主机端口 **8005**,`/healthz` 返回 `ok`。公网验证 `http://118.89.184.174:8005`:首页 1 张项目卡片、项目页/中文章节页 200、清单页「共 86 个文件」、CSS `text/css`、JPG `image/jpeg`。
+- **下一步 (TODO 第一条)**:按需在 `project/` 下新增项目文件夹并重新触发 CD,首页卡片数自动随之变化;如需 HTTPS/域名,在服务器前置反向代理并调整端口映射。
+- **阻塞项**:无。
 
 ## 待办清单 (TODO,按优先级)
 
