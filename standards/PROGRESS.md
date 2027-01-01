@@ -8,50 +8,48 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`初始化 — 方案已确认为「Python 3.11 生成索引 + nginx 静态托管」,需求文档已同步更新,等待用户确认剩余待确认项(仓库/SSH_HOST/SSH_USER/project 入仓)后进入 06 六步流程第 ① 步建仓`
-- **上一步完成**:根据用户确认(同意切换方案;服务器有公网 IP、有 Docker、可开 8005)重写 `00-project-context.md`、`01-requirements.md`、本文件:技术栈改为构建期 Python + nginx 运行时、健康检查改为 `/healthz`、渲染方案改为 nginx 原生托管(去掉 iframe)、补充手机端适配验收标准。
-- **下一步 (TODO 第一条)**:拿到仓库信息与 `SSH_HOST`/`SSH_USER` 后,执行第 ① 步:建 GitHub 仓库 + 提示配置 Secrets。
-- **阻塞项**:待用户提供 GitHub 仓库归属/可见性、服务器公网地址与 SSH 用户、`project/` 是否入仓。
-
----
+- **阶段**:`第 ⑤ 步 PR #2 已创建,CI 全绿(2/2),停在确认门 5 等待人工 Review 与合并(AI 不自行合并)`
+- **上一步完成**:push `feature/1-project-webview`,创建 PR https://github.com/dengyazhou/webview/pull/2 (body 含 `Closes #1`);CI 两个 job 均通过:`格式 / 静态检查 / 测试 / 覆盖率` 20s、`Docker 构建 + 容器冒烟` 21s(容器内复制文件数 86、healthz ok、首页/清单页/编码章节页 200、CSS text/css、图片 image/jpeg、点文件 403、未知路径 404)。PR 状态 MERGEABLE。
+- **下一步 (TODO 第一条)**:用户 Review 并合并 PR #2 → 观察 CD(`.github/workflows/cd.yml`)部署到服务器 `/opt/webview`,核对最终端口(8005,冲突时 8005-8010 回退)与 `curl /healthz`。
+- **阻塞项**:等待人工合并(确认门 5)。
 
 ## 待办清单 (TODO,按优先级)
 
 ### 第 0 批 · 需求与方案确认
 - [x] 读取 `standards/README.md`、`00`~`06` 并复述理解
-- [x] 勘察 `project/` 现状:1 个项目(`第十三章 基于A2A旅行智能助手（多智能体）`),86 文件 / 21 目录 / 8.7 MB,MkDocs Material 静态站点
+- [x] 勘察 `project/` 现状:1 个项目(`第十三章 基于A2A旅行智能助手（多智能体）`),86 文件 / 19 子目录 / 8.7 MB,MkDocs Material 静态站点
 - [x] 初版方案(Streamlit + iframe)评估后**否决**,切换为「Python 生成索引 + nginx 静态托管」
 - [x] 重写 `00-project-context.md`、`01-requirements.md`(US-1~US-5,含移动端验收)、`PROGRESS.md`
 - [ ] **等用户确认**:GitHub 仓库归属/可见性、`SSH_HOST`、`SSH_USER`、`project/` 是否随仓库提交
 - [ ] 确认后进入第 ① 步建仓
 
 ### 第 1 批 · 第 ① 步 建仓 + 配 Secrets
-- [ ] `git init` + 最小引导提交(`.gitignore`、占位 `README.md`、`standards/`、`project/` 视确认结果)
-- [ ] `gh repo create` 建仓并 push `main`(main 只放最小引导,不做真实开发)
-- [ ] 提示用户配置 GitHub Secrets:`SSH_PRIVATE_KEY` / `SSH_HOST` / `SSH_USER`,等待用户确认「已配置」
-- [ ] `gh secret list` 核对后进入第 ② 步
+- [x] `git init` + 最小引导提交(`.gitignore`、占位 `README.md`、`standards/`、`project/` 视确认结果)
+- [x] `gh repo create` 建仓并 push `main`(main 只放最小引导,不做真实开发)
+- [x] 提示用户配置 GitHub Secrets:`SSH_PRIVATE_KEY` / `SSH_HOST` / `SSH_USER`,等待用户确认「已配置」
+- [x] `gh secret list` 核对后进入第 ② 步
 
 ### 第 2 批 · 第 ② 步 开 feature 分支
-- [ ] 创建 Issue(US-1,后续 US-2~US-5 视情况拆 Issue)
-- [ ] `git switch -c feature/<issue>-<desc>`,报分支名待确认
+- [x] 创建 Issue(US-1,后续 US-2~US-5 视情况拆 Issue)
+- [x] `git switch -c feature/<issue>-<desc>`,报分支名待确认
 
 ### 第 3 批 · 第 ③ 步 模块化开发(逐模块汇报 + 确认门 3)
-- [ ] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
-- [ ] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
-- [ ] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
-- [ ] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
-- [ ] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
+- [x] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
+- [x] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
+- [x] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
+- [x] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
+- [x] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
 
 ### 第 4 批 · 第 ④ 步 本地 CI 自检(AI 执行)
-- [ ] `python build.py` 本地生成 `dist/`,检查产物与链接
-- [ ] `ruff format --check .` + `ruff check .`
-- [ ] `pytest --cov --cov-fail-under=80`
-- [ ] 本地起 nginx 或用 python http.server 粗验 (若本机 Docker 可用则 `docker build` + 容器冒烟 `/healthz`、`/`、中文路径页面)
-- [ ] 更新本文件并向用户汇报覆盖率与结果
+- [x] `python build.py` 本地生成 `dist/`,检查产物与链接(本地沙箱跳过 2 个敏感读文件:84 复制 + 2 跳过 = 86)
+- [x] `ruff format --check .` + `ruff check .` 全绿
+- [x] `pytest --cov --cov-fail-under=80` 全绿:114 passed,总覆盖率 97%(builder/build/urls 100%,scanner 91%)
+- [x] 本地 HTTP 冒烟(`python -m http.server` 同类验证):首页 200 卡片 1、清单页 200 含「共 86 个文件」、8/9 HTML 页 200(1 个因本机沙箱未复制而 404,仅本机)、css text/css、js text/javascript、jpg image/jpeg;本机 docker 守护进程未运行,`docker build` 与 nginx 容器冒烟交由 CI
+- [x] 更新本文件并向用户汇报覆盖率与结果
 
 ### 第 5 批 · 第 ⑤ 步 触发 PR
-- [ ] push feature 分支,`gh pr create --base main`(PR 描述含 What/Why/Test + `closes #<issue>`)
-- [ ] `gh run watch` 盯 CI(含 `docker build` + 容器冒烟),报 PR 链接与 CI 状态后**硬停**,等人工 Review 与合并(不自行合并、不加 `--delete-branch`)
+- [x] push feature 分支,`gh pr create --base main`(PR 描述含 What/Why/Test + `closes #<issue>`)
+- [x] `gh run watch` 盯 CI(含 `docker build` + 容器冒烟),报 PR 链接与 CI 状态后**硬停**,等人工 Review 与合并(不自行合并、不加 `--delete-branch`)
 
 ### 第 6 批 · 第 ⑥ 步 人工合并 → CD
 - [ ] 合并后盯 CD:部署目录 `/opt/webview`,容器 `webview`,主机端口优先 8005(占用时 8005-8010 回退)
@@ -67,7 +65,7 @@
 | 2027-01-01 | 技术栈:Python 3.11(构建期生成器,标准库)+ `nginx:alpine` 运行时 + pytest + ruff + Docker 多阶段,端口 8005 | 用户目标是把内容放服务器、手机查看;nginx 原生托管最稳最快,运行镜像极小,无运行时 Python 进程 |
 | 2027-01-01 | 放弃 Streamlit + iframe 方案(原 ADR 被本条取代) | 手机端 iframe 双层滚动/高度裁切、`enableStaticServing` 非公开能力、镜像大启动慢;与「完整展示静态 HTML」目标不匹配 |
 | 2027-01-01 | 项目发现采用构建期**动态扫描** `project/` 一级子目录,生成静态首页卡片 | 需求「有几个项目就生成几个」,新增文件夹零改代码,仅需重新构建 |
-| 2027-01-01 | 每个项目额外生成文件清单页(含嵌套目录/文件大小/链接),不依赖 nginx autoindex | 手机端可读、可控样式、能统计 86 文件/21 目录并验收,同时支持无 index.html 的项目 |
+| 2027-01-01 | 每个项目额外生成文件清单页(含嵌套目录/文件大小/链接),不依赖 nginx autoindex | 手机端可读、可控样式、能统计 86 文件/19 子目录并验收,同时支持无 index.html 的项目 |
 | 2027-01-01 | 健康检查使用 nginx 独立 `/healthz` 返回 200 `ok` | 不依赖磁盘页面,CD 判断明确 |
 | 2027-01-01 | `project/`(8.7 MB 公开教学素材)随仓库进 Git;`dist/` 生成物不入库 | 保证 CI/CD 构建时数据齐全、部署自包含(待用户最终确认) |
 
@@ -83,6 +81,11 @@
 - **Docker 多阶段与构建上下文**:`Dockerfile` 中 build 阶段需 `COPY project/` 与 `webview/`、`build.py`;`.dockerignore` 必须排除 `dist/`(避免旧产物进镜像)但**不能排除 `project/`**。
 - **CD 端口占用**:`docker run` 报 `port is already allocated`(exit 125)时按 `05` 第 4 节在 8005-8010 区间回退,不要删除他人容器;健康检查需短重试等待 nginx 就绪。
 - **路径穿越**:生成器遇到 `..`、绝对路径、指向 `project/` 外的符号链接必须忽略/报错,禁止把根目录外文件写入清单或产物(单测覆盖)。
+- **本机沙箱 pytest `tmp_path` 报 `FileExistsError`**:本机 WorkBuddy 沙箱拦截 `/var/folders/.../pytest-of-*` 目录创建导致 `tmp_path` fixture 在 setup 失败;解决:本地跑测试加 `--basetemp=.pytest-tmp`(已进 `.gitignore`/`.dockerignore`),CI Linux runner 不受影响;验证:26 passed。
+- **目录统计口径**:`find . -type d | wc -l` 含根路径与 `.` 会多算 2(示例项目得 21,实际子目录 19);`file_count` 只算可见文件(隐藏文件不计)。验证:scanner 真实项目冒烟测试断言 86 文件 / 19 子目录。
+- **本机沙箱拦截个别素材文件读取**:本机 WorkBuddy 沙箱对 `project/.../02-代码实现.html` 与 `search/search_index.json` 读操作有 broker 拦截(日志 `Broker 文件操作被敏感读裁决阻止`),导致本地全量 build 跳过 2 个文件(copied 84 + skipped 2 = 86);这是本机沙箱限制,CI/服务器干净环境应为 0 跳过。真实项目冒烟测试断言 `copied + skipped == 86` 且 `copied >= 80`;模块 E 的 CI 容器冒烟需重点核对这两个文件在容器内可访问(200)并观察日志。
+- **站点首页/返回链接尾斜杠**:`join_url('/webview')` 得到 `/webview`(无尾斜杠),`/webview` 会被 nginx 301 再到 `/webview/`;builder 统一用 `_home_url()` 输出 `/webview/` 或 `/`。验证:测试断言 `href="/webview/"`。
+- **本机重复构建到已有 `dist/` 可能被沙箱安全删除拦截**:本机 WorkBuddy 安全删除守卫在 `shutil.rmtree(dist)` 超过 50 文件时输出 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`;本地验证请用全新输出目录(`DIST_DIR=$(mktemp -d)/dist`),CI/服务器不受影响。
 - **构建产物与 Git**:`dist/`、`__pycache__/`、`.pytest_cache/`、`.ruff_cache/` 必须进 `.gitignore`。
 
 ---

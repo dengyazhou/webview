@@ -5,11 +5,13 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+.pytest-tmp/
 
 # Build output
 dist/
 
 # Local / tooling
+.venv/
 .DS_Store
 .env
 .workbuddy/
