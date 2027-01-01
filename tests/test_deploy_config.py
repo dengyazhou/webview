@@ -135,6 +135,8 @@ def test_deploy_script_falls_back_across_base_image_registries():
         assert mirror in script
     # 候选源全部失败才中止,不能静默用旧镜像继续
     assert "所有基础镜像源均构建失败" in script
+    # 构建前统一素材读权限,防止 0600 文件在容器内被 nginx 拒绝(403)
+    assert "chmod -R a+rX" in script
 
 
 def test_ci_workflow_triggers_and_quality_steps():
