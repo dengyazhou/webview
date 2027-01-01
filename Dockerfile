@@ -1,7 +1,8 @@
-# syntax=docker/dockerfile:1
+# 基础镜像源前缀,可用 --build-arg REGISTRY=<镜像源> 覆盖(应对 Docker Hub 不可达)
+ARG REGISTRY=docker.io
 
 # 阶段 1:构建期,用 Python 3.11 扫描 project/ 并生成静态站点 dist/
-FROM python:3.11-slim AS builder
+FROM ${REGISTRY}/library/python:3.11-slim AS builder
 
 ARG PIP_INDEX_URL=https://pypi.org/simple
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -21,7 +22,7 @@ COPY project ./project
 RUN python build.py
 
 # 阶段 2:运行期,仅 nginx + 静态产物
-FROM nginx:1.27-alpine AS runtime
+FROM ${REGISTRY}/library/nginx:1.27-alpine AS runtime
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /src/dist /usr/share/nginx/html

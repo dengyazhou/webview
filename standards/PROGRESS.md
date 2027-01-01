@@ -8,10 +8,10 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ⑤ 步 PR #2 已创建,CI 全绿(2/2),停在确认门 5 等待人工 Review 与合并(AI 不自行合并)`
-- **上一步完成**:push `feature/1-project-webview`,创建 PR https://github.com/dengyazhou/webview/pull/2 (body 含 `Closes #1`);CI 两个 job 均通过:`格式 / 静态检查 / 测试 / 覆盖率` 20s、`Docker 构建 + 容器冒烟` 21s(容器内复制文件数 86、healthz ok、首页/清单页/编码章节页 200、CSS text/css、图片 image/jpeg、点文件 403、未知路径 404)。PR 状态 MERGEABLE。
-- **下一步 (TODO 第一条)**:用户 Review 并合并 PR #2 → 观察 CD(`.github/workflows/cd.yml`)部署到服务器 `/opt/webview`,核对最终端口(8005,冲突时 8005-8010 回退)与 `curl /healthz`。
-- **阻塞项**:等待人工合并(确认门 5)。
+- **阶段**:`第 ⑥ 步 CD 首次运行失败(服务器无法直连 Docker Hub 拉基础镜像),修复分支 fix/3-docker-registry-fallback 本地完成,待推 PR`
+- **上一步完成**:PR #2 已合并(5238f4c);CD run 53106123780 中 Checkout/Prepare SSH/Sync code 成功,`Build and deploy on server` 在 `FROM python:3.11-slim` 处失败:`failed to resolve reference docker.io/library/python:3.11-slim ... connect: connection refused`。修复:Dockerfile 增加 `ARG REGISTRY=docker.io` 且两处 FROM 用 `${REGISTRY}/library/...`,去掉 `# syntax=`;`deploy.sh` 支持 `IMAGE_REGISTRY` 显式指定与 5 个候选镜像源回退(docker.io → docker.m.daocloud.io → docker.1ms.run → docker.xuanyuan.me → mirror.ccs.tencentyun.com);本地桩程序验证回退逻辑通过,测试 115 passed。
+- **下一步 (TODO 第一条)**:push 修复分支并开 PR → 合并 → 观察 CD 再次运行,确认最终端口、访问地址与 `/healthz`。
+- **阻塞项**:等待用户合并修复 PR。
 
 ## 待办清单 (TODO,按优先级)
 
