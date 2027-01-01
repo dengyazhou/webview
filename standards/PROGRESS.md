@@ -8,9 +8,9 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A/B/C 已完成(72 测试通过,urls 覆盖率 100%),待确认后进入模块 D`
-- **上一步完成**:模块 C `webview/urls.py`(percent-encoding、BASE_PATH 规范化、项目/清单页/文件 URL 生成、相对路径校验、`resolve_under` 防越界/符号链接逃逸)+ `tests/test_urls.py` 46 用例;全量 72 测试通过。
-- **下一步 (TODO 第一条)**:模块 D `webview/builder.py` + `build.py`。
+- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A~D 已完成(99 测试通过,总覆盖率 97%),待确认后进入模块 E`
+- **上一步完成**:模块 D `webview/builder.py` + `build.py`:生成响应式首页卡片、项目文件清单页、404 页与 `static/webview.css`;按扫描树复制项目内容到 `dist/projects/`;校验 `DIST_DIR` 不得与 `PROJECT_DIR` 重叠防误删;`build.py` 支持 `PROJECT_DIR`/`DIST_DIR`/`BASE_PATH` 环境变量,失败返回退出码 1。
+- **下一步 (TODO 第一条)**:模块 E `deploy/nginx.conf` + `Dockerfile` 多阶段 + `.github/workflows/ci.yml` / `cd.yml`。
 
 ---
 
@@ -38,7 +38,7 @@
 - [x] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
 - [x] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
 - [x] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
-- [ ] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
+- [x] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
 - [ ] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
 
 ### 第 4 批 · 第 ④ 步 本地 CI 自检(AI 执行)
@@ -84,6 +84,8 @@
 - **路径穿越**:生成器遇到 `..`、绝对路径、指向 `project/` 外的符号链接必须忽略/报错,禁止把根目录外文件写入清单或产物(单测覆盖)。
 - **本机沙箱 pytest `tmp_path` 报 `FileExistsError`**:本机 WorkBuddy 沙箱拦截 `/var/folders/.../pytest-of-*` 目录创建导致 `tmp_path` fixture 在 setup 失败;解决:本地跑测试加 `--basetemp=.pytest-tmp`(已进 `.gitignore`/`.dockerignore`),CI Linux runner 不受影响;验证:26 passed。
 - **目录统计口径**:`find . -type d | wc -l` 含根路径与 `.` 会多算 2(示例项目得 21,实际子目录 19);`file_count` 只算可见文件(隐藏文件不计)。验证:scanner 真实项目冒烟测试断言 86 文件 / 19 子目录。
+- **本机沙箱拦截个别素材文件读取**:本机 WorkBuddy 沙箱对 `project/.../02-代码实现.html` 与 `search/search_index.json` 读操作有 broker 拦截(日志 `Broker 文件操作被敏感读裁决阻止`),导致本地全量 build 跳过 2 个文件(copied 84 + skipped 2 = 86);这是本机沙箱限制,CI/服务器干净环境应为 0 跳过。真实项目冒烟测试断言 `copied + skipped == 86` 且 `copied >= 80`;模块 E 的 CI 容器冒烟需重点核对这两个文件在容器内可访问(200)并观察日志。
+- **站点首页/返回链接尾斜杠**:`join_url('/webview')` 得到 `/webview`(无尾斜杠),`/webview` 会被 nginx 301 再到 `/webview/`;builder 统一用 `_home_url()` 输出 `/webview/` 或 `/`。验证:测试断言 `href="/webview/"`。
 - **构建产物与 Git**:`dist/`、`__pycache__/`、`.pytest_cache/`、`.ruff_cache/` 必须进 `.gitignore`。
 
 ---
