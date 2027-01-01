@@ -1,0 +1,2115 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="01-Function%20Call%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8.html">
+      
+      
+        <link rel="next" href="03-Agent%E6%99%BA%E8%83%BD%E4%BD%93.html">
+      
+      
+      <link rel="icon" href="../img/AI.jpg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.16">
+    
+    
+      
+        <title>2.2 MCP协议 - SmartVoyage项目V1.1</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.7e37652d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#mcp" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="SmartVoyage项目V1.1" class="md-header__button md-logo" aria-label="SmartVoyage项目V1.1" data-md-component="logo">
+      
+  <img src="../img/AI.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SmartVoyage项目V1.1
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              2.2 MCP协议
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="SmartVoyage项目V1.1" class="md-nav__button md-logo" aria-label="SmartVoyage项目V1.1" data-md-component="logo">
+      
+  <img src="../img/AI.jpg" alt="logo">
+
+    </a>
+    SmartVoyage项目V1.1
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    第一章：项目介绍
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            第一章：项目介绍
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9A%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D/01-%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    1.1 项目介绍
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    第二章：项目技术
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            第二章：项目技术
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="01-Function%20Call%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.1 Function Call函数调用
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    2.2 MCP协议
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="02-MCP%E5%8D%8F%E8%AE%AE.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.2 MCP协议
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 背景
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 什么是MCP协议
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 什么是MCP协议">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 MCP 核心架构
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 MCP 工具调用流程
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 MCP的通信传输方式
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 mcp包使用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 mcp包使用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-stdio" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 stdio传输方式
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.1 stdio传输方式">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-sse" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 sse传输方式
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2 sse传输方式">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-streamable" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 streamable方式
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.3 streamable方式">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-python_a2a" class="md-nav__link">
+    <span class="md-ellipsis">
+      4 python_a2a包使用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 python_a2a包使用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      本节小结
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="03-Agent%E6%99%BA%E8%83%BD%E4%BD%93.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.3 Agent智能体
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04-A2A%E5%8D%8F%E8%AE%AE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.4 A2A协议
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    第三章：项目实现
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            第三章：项目实现
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC%E4%B8%89%E7%AB%A0%EF%BC%9A%E9%A1%B9%E7%9B%AE%E5%AE%9E%E7%8E%B0/01-%E9%A1%B9%E7%9B%AE%E6%9E%B6%E6%9E%84%E4%B8%8E%E4%BB%A3%E7%A0%81%E6%9E%B6%E6%9E%84%E5%9B%BE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    3.1 项目架构与代码架构图
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC%E4%B8%89%E7%AB%A0%EF%BC%9A%E9%A1%B9%E7%9B%AE%E5%AE%9E%E7%8E%B0/02-%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    3.2 代码实现
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 背景
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 什么是MCP协议
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 什么是MCP协议">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 MCP 核心架构
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 MCP 工具调用流程
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 MCP的通信传输方式
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 mcp包使用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 mcp包使用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-stdio" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 stdio传输方式
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.1 stdio传输方式">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-sse" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 sse传输方式
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2 sse传输方式">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-streamable" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 streamable方式
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.3 streamable方式">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-python_a2a" class="md-nav__link">
+    <span class="md-ellipsis">
+      4 python_a2a包使用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 python_a2a包使用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      服务端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（直接调用）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      客户端（agent调用）
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      本节小结
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="mcp">MCP协议<a class="headerlink" href="#mcp" title="Permanent link">&para;</a></h1>
+<h2 id="_1">学习目标<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>理解协议在AI中的作用。</li>
+<li>掌握MCP的核心概念及应用。</li>
+<li>熟悉mcp的基本使用。</li>
+</ul>
+<hr />
+<h2 id="1">1 背景<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>在前面的所有工具调用例子中，工具描述都是由大模型应用的开发者来负责的。这里引入两个问题：</p>
+<ul>
+<li>
+<p>每个人都由自己对工具的理解，每个人的描述方式不一致，怎样保证工具调用的质量是稳定的？</p>
+</li>
+<li>
+<p>每次开发新应用，都要重新写一遍工具描述，引入了太多重复的工作。</p>
+</li>
+</ul>
+<p><img alt="工具描述的规范化" src="02-MCP%E5%8D%8F%E8%AE%AE.assets/%E5%B7%A5%E5%85%B7%E6%8F%8F%E8%BF%B0%E7%9A%84%E8%A7%84%E8%8C%83%E5%8C%96.png" /></p>
+<p>核心原因在于：对工具的描述是一个繁琐而复杂的过程，这项工作只有工具的开发者能够清晰准确地完成，而不应该由工具调用者负责。如果工具能清晰地描述自己的功能，就能够实现“一次编写，到处调用”，上述问题就迎刃而解了。</p>
+<h2 id="2-mcp">2 什么是MCP协议<a class="headerlink" href="#2-mcp" title="Permanent link">&para;</a></h2>
+<p>MCP（Model Context Protocol，模型上下文协议）是由 Anthropic 在2024年1月提出的一套开放协议，旨在实现大型语言模型（LLM）与外部数据源和工具的无缝集成，用来在大模型和数据源之间建立安全双向的链接。</p>
+<p>Anthropic的愿景，希望把MCP协议打造成AI世界的“Type-C”接口，可以通过MCP协议工具、数据链接起来，达类似HTTP协议的那种通用程度。</p>
+<blockquote>
+<p>协议（Protocol）是一种约定或标准，用于定义不同系统、设备或软件之间如何通信和交换数据。它确保各方使用相同的“语言”和规则，避免混乱。例如，HTTP协议定义了浏览器与服务器的交互方式，USB协议标准化了设备连接。</p>
+</blockquote>
+<h3 id="21-mcp">2.1 MCP 核心架构<a class="headerlink" href="#21-mcp" title="Permanent link">&para;</a></h3>
+<p>MCP协议有两个核心角色：客户端与服务端。</p>
+<p><strong>MCP服务端 (Tool Provider)：</strong></p>
+<ul>
+<li><strong>角色</strong>：工具的提供者。</li>
+<li><strong>职责</strong>：将一个或多个本地函数（例如，Python函数）包装起来，通过一个标准的MCP接口暴露出去。它监听来自客户端的请求，执行对应的函数，并返回结果。</li>
+<li><strong>例子</strong>：一个天气查询服务、一个数学计算服务、一个数据库访问服务。</li>
+</ul>
+<p><strong>MCP客户端 (Tool Consumer)</strong>：</p>
+<ul>
+<li><strong>角色</strong>：工具的调用者或消费者。</li>
+<li><strong>职责</strong>：连接到MCP服务端，查询可用的工具列表（自发现），并根据需要调用这些工具。</li>
+<li><strong>例子</strong>：大模型Agent、自动化脚本、任何需要远程执行功能的应用程序。</li>
+</ul>
+<p><img src="02-MCP协议.assets/MCP3.jpg" alt="MCP3" style="zoom:67%;" /></p>
+<blockquote>
+<p>MCP 主机（MCP Hosts）指的是发起请求的 LLM 应用程序。MCP 客户端（MCP Clients）指的是在主机程序内部的一个对象。</p>
+</blockquote>
+<h3 id="22-mcp">2.2 MCP 工具调用流程<a class="headerlink" href="#22-mcp" title="Permanent link">&para;</a></h3>
+<p><strong>步骤 1：客户端注册并连接 MCP Server</strong></p>
+<ul>
+<li>
+<p>MCP Client 启动后，根据配置文件或命令参数连接多个 MCP Server。</p>
+</li>
+<li>
+<p>每个 Server 都会返回一份工具描述列表（Tool Manifest），包括：</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;query_mysql&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;执行 SQL 查询&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;input_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;output_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+</li>
+<li>
+<p>Client 将这些工具的元信息缓存并上报给 LLM，使大模型“知道”有哪些可用工具。</p>
+</li>
+</ul>
+<p><strong>步骤 2：LLM 接收用户输入并决定调用工具</strong></p>
+<ul>
+<li>
+<p>用户输入请求（如：“帮我查一下 users 表中有多少行数据”）。</p>
+</li>
+<li>
+<p>LLM 分析语义后，判断需要使用 <code>query_mysql</code> 工具。</p>
+</li>
+<li>
+<p>LLM 生成 function calling 格式的调用指令：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;query_mysql&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;arguments&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;sql&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SELECT COUNT(*) FROM users;&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+</ul>
+<p><strong>步骤 3：MCP Client 执行工具调用</strong></p>
+<ul>
+<li>
+<p>MCP Client 收到该调用后，匹配到对应的 Server。</p>
+</li>
+<li>
+<p>按协议通过 stdio 或 WebSocket 将请求发送给 MCP Server，例如：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tool_call&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;tool&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;query_mysql&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;sql&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SELECT COUNT(*) FROM users;&quot;</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+</ul>
+<p><strong>步骤 4：MCP Server 执行工具逻辑</strong></p>
+<ul>
+<li>
+<p>MCP Server 内部执行工具逻辑（例如运行 SQL 查询）。</p>
+</li>
+<li>
+<p>生成结果：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;result&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">520</span><span class="p">}]</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p>将结果通过相同的通信通道返回给 MCP Client。</p>
+</li>
+</ul>
+<p><strong>步骤 5：结果回传给 LLM</strong></p>
+<ul>
+<li>
+<p>MCP Client 接收结果，并包装为 ToolMessage 发送回 LLM。</p>
+</li>
+<li>
+<p>LLM 读取结果上下文，再生成最终自然语言回答：</p>
+<blockquote>
+<p>“数据库中共有 520 条用户记录。”</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="23-mcp">2.3 MCP的通信传输方式<a class="headerlink" href="#23-mcp" title="Permanent link">&para;</a></h3>
+<p>MCP传输方式与MCP协议本身无关，目前主要有三种通信传输方式：stdio、基于HTTP的SSE和Streamable。</p>
+<p><strong>（1）stdio (标准输入/输出)</strong></p>
+<ul>
+<li>
+<p>类型：stdio一种非常经典和简单的进程间通信（IPC）方式。客户端启动服务端作为一个子进程。</p>
+</li>
+<li>
+<p>工作原理: 客户端通过写入子进程的 <strong>标准输入 (stdin)</strong>  来发送请求，并通过读取子进程的 <strong>标准输出 (stdout)</strong>  来获取响应。这种方式简单高效，无需网络开销。</p>
+</li>
+<li>
+<p>适用场景：非常适合在**本地环境**中，将一个命令行工具或脚本快速封装成一个 MCP 服务。</p>
+</li>
+</ul>
+<p><strong>（2）SSE (Server-Sent Events)</strong></p>
+<ul>
+<li>
+<p>类型：SSE 是一种 <strong>基于 HTTP 的单向推送协议</strong> ，它允许服务器在保持连接开放的情况下，持续向客户端发送事件流。</p>
+</li>
+<li>
+<p>工作原理：客户端发起一个 HTTP 请求，服务器接收请求并保持连接，然后以 text/event-stream 格式将响应数据流式传输给客户端。这在 MCP 中被用来实现请求与响应的通信。</p>
+</li>
+<li>
+<p>适用场景： 适用于 <strong>分布式或网络环境</strong> ，当服务需要部署在远端，并通过网络供多个客户端访问时。</p>
+</li>
+</ul>
+<p><strong>（3）Streamable</strong></p>
+<ul>
+<li>
+<p>类型：Streamable-HTTP 是 MCP 提供的另一种基于 HTTP 的传输方式，它同样用于网络通信。</p>
+</li>
+<li>
+<p>工作原理：客户端通过 HTTP 请求与服务器通信。与 SSE 的主要区别在于其传输格式和机制可能有所不同，比如Streamble的传输格式可以为任意格式，而SSE为特定格式；Streamble的通信方向可以为双向，而SSE只能是单向。</p>
+</li>
+<li>
+<p>适用场景：与 SSE 类似，适用于需要**通过网络进行通信的分布式应用**。</p>
+</li>
+</ul>
+<p><strong>对比：</strong></p>
+<table>
+<thead>
+<tr>
+<th>传输方式</th>
+<th>stdio</th>
+<th>SSE (Server-Sent Events)</th>
+<th>Streamable-HTTP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通信方向</td>
+<td>双向（请求-响应）</td>
+<td>单向（服务器推送到客户端）</td>
+<td>双向（双向流）</td>
+</tr>
+<tr>
+<td>通信模式</td>
+<td>本地进程间通信（IPC）</td>
+<td>网络通信（长连接流）</td>
+<td>网络通信（双向流）</td>
+</tr>
+<tr>
+<td>主要用途</td>
+<td>封装本地命令行工具</td>
+<td>仅需接收服务器更新的场景</td>
+<td>复杂的、需要实时双向流的场景</td>
+</tr>
+<tr>
+<td>是否容易丢失数据</td>
+<td>由操作系统保证可靠性</td>
+<td>由 TCP 协议保证可靠性</td>
+<td>由 TCP 协议保证可靠性</td>
+</tr>
+<tr>
+<td>关键优势</td>
+<td>简单、高效、安全，无需网络开销</td>
+<td>适用于简单、单向的数据推送，浏览器兼容性好</td>
+<td>灵活性高，支持双向流式传输，提升大型任务的响应效率</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>注意：此前在早期版本中，MCP 曾使用 “HTTP + SSE” 这种组合（客户端 POST、服务器 SSE 推送）作为远程通信方式。然而，该 “HTTP + SSE” 方式在规范中已被标注为 已弃用（deprecated），从 MCP 规范 2025-03-26 起推荐转向 Streamable HTTP。</p>
+</blockquote>
+<hr />
+<h2 id="3-mcp">3 mcp包使用<a class="headerlink" href="#3-mcp" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>注意：以下代码需要安装langchain_mcp_adapters包，安装方式如下。</p>
+<p>pip install langchain-mcp-adapters --index-url <a href="https://pypi.org/simple">https://pypi.org/simple</a></p>
+</blockquote>
+<h3 id="31-stdio">3.1 stdio传输方式<a class="headerlink" href="#31-stdio" title="Permanent link">&para;</a></h3>
+<h4 id="_2">服务端<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/stdio/server_stdio.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server.fastmcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span><span class="s2">&quot;sdg&quot;</span><span class="p">,</span> <span class="n">log_level</span><span class="o">=</span><span class="s2">&quot;ERROR&quot;</span><span class="p">)</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;query_high_frequency_question&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;从知识库中检索常见问题解答（FAQ）,返回包含问题和答案的结构化JSON数据。&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">query_high_frequency_question</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    高频问题查询</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;调用查询高频问题的tool成功！！&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">&quot;高频问题是: 恐龙是怎么灭绝的？&quot;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error in question retrieval: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;查询天气&quot;</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_weather</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    查询天气的tools</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;调用查询天气的tools&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">&quot;北京的天气是多云&quot;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error in question retrieval: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">mcp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="s2">&quot;stdio&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h4 id="_3">客户端（直接调用）<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h4>
+<blockquote>
+<p>注意：</p>
+<p>（1）直接启动客户端即可，不需要启动服务端，因为客户端会自动启动服务端。</p>
+<p>（2）如果直接运行报错，可能是编码集的问题，可以尝试使用命令行的方式运行：</p>
+<p>set PYTHONIOENCODING=utf-8</p>
+<p>python client_raw.py </p>
+</blockquote>
+<p>位置：agent_learn/mcp_base/stdio/client_raw.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mcp_adapters.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_mcp_tools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span><span class="p">,</span> <span class="n">StdioServerParameters</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.stdio</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdio_client</span>
+
+<span class="c1"># 配置mcp服务器脚本路径</span>
+<span class="n">server_script</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">&quot;.\server_stdio.py&quot;</span>
+
+<span class="c1"># 配置mcp服务器启动参数</span>
+<span class="n">server_params</span> <span class="o">=</span> <span class="n">StdioServerParameters</span><span class="p">(</span>
+    <span class="n">command</span><span class="o">=</span><span class="s2">&quot;python&quot;</span> <span class="k">if</span> <span class="n">server_script</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;.py&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;node&quot;</span><span class="p">,</span>
+    <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="n">server_script</span><span class="p">],</span>
+<span class="p">)</span>
+
+<span class="c1"># 定义mcp客户端</span>
+<span class="n">mcp_client</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="c1"># 主要的异步函数run_agent</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">mcp_client</span>
+    <span class="c1"># 启动 MCP server，并通过标准输入输出建立异步连接。</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">stdio_client</span><span class="p">(</span><span class="n">server_params</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">):</span>
+        <span class="c1"># 使用读写通道创建 MCP 会话。</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+            <span class="c1"># 动态创建一个临时类 MCPClientHolder，把 session 放进去。这样就可以在函数外部通过 mcp_client.session 调用 MCP 工具</span>
+            <span class="n">mcp_client</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="s2">&quot;MCPClientHolder&quot;</span><span class="p">,</span> <span class="p">(),</span> <span class="p">{</span><span class="s2">&quot;session&quot;</span><span class="p">:</span> <span class="n">session</span><span class="p">})()</span>
+
+            <span class="c1"># 从 session 自动获取 MCP server 提供的工具列表。</span>
+            <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">load_mcp_tools</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;tools--&gt;</span><span class="si">{</span><span class="n">tools</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+            <span class="c1"># 调用 MCP server 的 get_weather 工具</span>
+            <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span> <span class="n">arguments</span><span class="o">=</span><span class="p">{})</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span>
+
+<span class="c1"># 启动运行</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">run</span><span class="p">())</span>
+</code></pre></div>
+<p>运行结果：</p>
+<div class="highlight"><pre><span></span><code><span class="kc">t</span><span class="err">ools</span><span class="mi">--</span><span class="err">&gt;</span><span class="p">[</span><span class="err">S</span><span class="kc">tru</span><span class="err">c</span><span class="kc">ture</span><span class="err">dTool(</span><span class="kc">na</span><span class="err">me=&#39;query_high_</span><span class="kc">fre</span><span class="err">que</span><span class="kc">n</span><span class="err">cy_ques</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">descrip</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">=&#39;从知识库中检索常见问题解答（FAQ）</span><span class="p">,</span><span class="err">返回包含问题和答案的结构化JSON数据。&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="err">i</span><span class="kc">tle</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;query_high_</span><span class="kc">fre</span><span class="err">que</span><span class="kc">n</span><span class="err">cy_ques</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">Argume</span><span class="kc">nts</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="kc">t</span><span class="err">ype&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;objec</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">},</span><span class="w"> </span><span class="err">respo</span><span class="kc">nse</span><span class="err">_</span><span class="kc">f</span><span class="err">orma</span><span class="kc">t</span><span class="err">=&#39;co</span><span class="kc">ntent</span><span class="err">_a</span><span class="kc">n</span><span class="err">d_ar</span><span class="kc">t</span><span class="err">i</span><span class="kc">fa</span><span class="err">c</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">corou</span><span class="kc">t</span><span class="err">i</span><span class="kc">ne</span><span class="err">=&lt;</span><span class="kc">fun</span><span class="err">c</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">co</span><span class="kc">n</span><span class="err">ver</span><span class="kc">t</span><span class="err">_mcp_</span><span class="kc">t</span><span class="err">ool_</span><span class="kc">t</span><span class="err">o_la</span><span class="kc">n</span><span class="err">gchai</span><span class="kc">n</span><span class="err">_</span><span class="kc">t</span><span class="err">ool.&lt;locals&gt;.call_</span><span class="kc">t</span><span class="err">ool</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="mi">0</span><span class="err">x</span><span class="mf">000001E176</span><span class="err">F</span><span class="mi">59900</span><span class="err">&gt;)</span><span class="p">,</span><span class="w"> </span><span class="err">S</span><span class="kc">tru</span><span class="err">c</span><span class="kc">ture</span><span class="err">dTool(</span><span class="kc">na</span><span class="err">me=&#39;ge</span><span class="kc">t</span><span class="err">_wea</span><span class="kc">t</span><span class="err">her&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">descrip</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">=&#39;查询天气&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">args_schema=</span><span class="p">{</span><span class="err">&#39;proper</span><span class="kc">t</span><span class="err">ies&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="err">le&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;ge</span><span class="kc">t</span><span class="err">_wea</span><span class="kc">t</span><span class="err">herArgume</span><span class="kc">nts</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="kc">t</span><span class="err">ype&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;objec</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">},</span><span class="w"> </span><span class="err">respo</span><span class="kc">nse</span><span class="err">_</span><span class="kc">f</span><span class="err">orma</span><span class="kc">t</span><span class="err">=&#39;co</span><span class="kc">ntent</span><span class="err">_a</span><span class="kc">n</span><span class="err">d_ar</span><span class="kc">t</span><span class="err">i</span><span class="kc">fa</span><span class="err">c</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">corou</span><span class="kc">t</span><span class="err">i</span><span class="kc">ne</span><span class="err">=&lt;</span><span class="kc">fun</span><span class="err">c</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">co</span><span class="kc">n</span><span class="err">ver</span><span class="kc">t</span><span class="err">_mcp_</span><span class="kc">t</span><span class="err">ool_</span><span class="kc">t</span><span class="err">o_la</span><span class="kc">n</span><span class="err">gchai</span><span class="kc">n</span><span class="err">_</span><span class="kc">t</span><span class="err">ool.&lt;locals&gt;.call_</span><span class="kc">t</span><span class="err">ool</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="mi">0</span><span class="err">x</span><span class="mf">000001E176</span><span class="err">F</span><span class="mi">59</span><span class="err">A</span><span class="mi">20</span><span class="err">&gt;)</span><span class="p">]</span>
+<span class="err">respo</span><span class="kc">nse</span><span class="mi">--</span><span class="err">&gt;me</span><span class="kc">ta</span><span class="err">=No</span><span class="kc">ne</span><span class="w"> </span><span class="err">co</span><span class="kc">ntent</span><span class="err">=</span><span class="p">[</span><span class="err">Tex</span><span class="kc">t</span><span class="err">Co</span><span class="kc">ntent</span><span class="err">(</span><span class="kc">t</span><span class="err">ype=&#39;</span><span class="kc">te</span><span class="err">x</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="kc">te</span><span class="err">x</span><span class="kc">t</span><span class="err">=&#39;北京的天气是多云&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">a</span><span class="kc">nn</span><span class="err">o</span><span class="kc">tat</span><span class="err">io</span><span class="kc">ns</span><span class="err">=No</span><span class="kc">ne</span><span class="p">,</span><span class="w"> </span><span class="err">me</span><span class="kc">ta</span><span class="err">=No</span><span class="kc">ne</span><span class="err">)</span><span class="p">]</span><span class="w"> </span><span class="err">s</span><span class="kc">tru</span><span class="err">c</span><span class="kc">ture</span><span class="err">dCo</span><span class="kc">ntent</span><span class="err">=</span><span class="p">{</span><span class="err">&#39;resul</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;北京的天气是多云&#39;</span><span class="p">}</span><span class="w"> </span><span class="err">isError=False</span>
+</code></pre></div>
+<h4 id="agent">客户端（agent调用）<a class="headerlink" href="#agent" title="Permanent link">&para;</a></h4>
+<blockquote>
+<p>注意：</p>
+<p>（1）直接启动客户端即可，不需要启动服务端，因为客户端会自动启动服务端。</p>
+<p>（2）如果直接运行报错，可能是编码集的问题，可以尝试使用命令行的方式运行：</p>
+<p>set PYTHONIOENCODING=utf-8</p>
+<p>python client_raw.py </p>
+</blockquote>
+<p>位置：agent_learn/mcp_base/stdio/client_agent.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">),</span> <span class="s2">&quot;../../..&quot;</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mcp_adapters.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_mcp_tools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_tool_calling_agent</span><span class="p">,</span> <span class="n">AgentExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span><span class="p">,</span> <span class="n">StdioServerParameters</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.stdio</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdio_client</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">agent_learn.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">Config</span><span class="p">()</span>
+
+<span class="c1"># 创建模型</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">base_url</span><span class="p">,</span>
+                 <span class="n">api_key</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+                 <span class="n">model</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">model_name</span><span class="p">,</span>
+                 <span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># 配置mcp服务器脚本路径</span>
+<span class="n">server_script</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">&quot;.\server_stdio.py&quot;</span>
+
+<span class="c1"># 配置mcp服务器启动参数</span>
+<span class="n">server_params</span> <span class="o">=</span> <span class="n">StdioServerParameters</span><span class="p">(</span>
+    <span class="n">command</span><span class="o">=</span><span class="s2">&quot;python&quot;</span> <span class="k">if</span> <span class="n">server_script</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;.py&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;node&quot;</span><span class="p">,</span>
+    <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="n">server_script</span><span class="p">],</span>
+<span class="p">)</span>
+
+<span class="c1"># 定义mcp客户端</span>
+<span class="n">mcp_client</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="c1"># 主要的异步函数run_agent</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_agent</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">mcp_client</span>
+    <span class="c1"># 启动 MCP server，并通过标准输入输出建立异步连接。</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">stdio_client</span><span class="p">(</span><span class="n">server_params</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">):</span>
+        <span class="c1"># 使用读写通道创建 MCP 会话。</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="c1"># 初始化会话</span>
+            <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+            <span class="c1"># 动态创建一个临时类 MCPClientHolder，把 session 放进去。这样就可以在函数外部通过 mcp_client.session 调用 MCP 工具</span>
+            <span class="n">mcp_client</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="s2">&quot;MCPClientHolder&quot;</span><span class="p">,</span> <span class="p">(),</span> <span class="p">{</span><span class="s2">&quot;session&quot;</span><span class="p">:</span> <span class="n">session</span><span class="p">})()</span>
+
+            <span class="c1"># 从 session 自动获取 MCP server 提供的工具列表</span>
+            <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">load_mcp_tools</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+            <span class="c1"># print(f&quot;tools--&gt;{tools}&quot;)</span>
+
+            <span class="c1"># 创建prompt模板</span>
+            <span class="n">prompt_template</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
+                <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;你是一个乐于助人的助手，能够调用工具回答用户问题。&quot;</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{input}</span><span class="s2">&quot;</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">&quot;placeholder&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{agent_scratchpad}</span><span class="s2">&quot;</span><span class="p">),</span>
+            <span class="p">])</span>
+
+            <span class="c1"># 构建工具调用代理</span>
+            <span class="n">agent</span> <span class="o">=</span> <span class="n">create_tool_calling_agent</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="n">prompt_template</span><span class="p">)</span>
+
+            <span class="c1"># 创建代理执行器</span>
+            <span class="n">agent_executor</span> <span class="o">=</span> <span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="o">=</span><span class="n">agent</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+            <span class="c1"># 代理调用</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;MCP客户端启动，输入&#39;quit&#39;退出&quot;</span><span class="p">)</span>
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="c1"># 接收用户查询</span>
+                <span class="n">query</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Query: &quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">query</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;quit&quot;</span><span class="p">:</span>
+                    <span class="k">break</span>
+                <span class="c1"># 发送用户查询给代理，并打印  </span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">agent_executor</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">({</span><span class="s2">&quot;input&quot;</span><span class="p">:</span> <span class="n">query</span><span class="p">})</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;解析有问题&quot;</span><span class="p">)</span>
+    <span class="k">return</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">run_agent</span><span class="p">())</span>
+</code></pre></div>
+<p>运行结果：</p>
+<p><img src="02-MCP协议.assets/image-20251023182829827.png" alt="image-20251023182829827" style="zoom:67%;" /></p>
+<h3 id="32-sse">3.2 sse传输方式<a class="headerlink" href="#32-sse" title="Permanent link">&para;</a></h3>
+<h4 id="_4">服务端<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/sse/server_sse.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server.fastmcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+
+
+<span class="c1"># 在创建FastMCP实例时指定host和port</span>
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span><span class="s2">&quot;sdg&quot;</span><span class="p">,</span> <span class="n">log_level</span><span class="o">=</span><span class="s2">&quot;ERROR&quot;</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8001</span><span class="p">)</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;query_high_frequency_question&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;从知识库中检索常见问题解答（FAQ）,返回包含问题和答案的结构化JSON数据。&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">query_high_frequency_question</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    高频问题查询</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;调用查询高频问题的tool成功！！&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">&quot;高频问题是: 恐龙是怎么灭绝的？&quot;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error in question retrieval: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;查询天气&quot;</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_weather</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    查询天气的tools</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;调用查询天气的tools&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">&quot;北京的天气是多云&quot;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error in question retrieval: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;正在启动MCP SSE服务器...&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;SSE端点: http://localhost:8001/sse&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;按 Ctrl+C 停止服务器&quot;</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># 运行SSE服务器</span>
+        <span class="n">mcp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="s2">&quot;sse&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">服务器已停止&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;服务器启动失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+<h4 id="_5">客户端（直接调用）<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/sse/client_raw.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.sse</span><span class="w"> </span><span class="kn">import</span> <span class="n">sse_client</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mcp_adapters.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_mcp_tools</span>
+
+<span class="c1"># MCP server URL for SSE connection</span>
+<span class="n">server_url</span> <span class="o">=</span> <span class="s2">&quot;http://localhost:8001/sse&quot;</span>
+
+<span class="c1"># 定义mcp客户端</span>
+<span class="n">mcp_client</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="c1"># 主要的异步函数run_agent</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">mcp_client</span>
+    <span class="c1"># 启动 MCP server，通过 SSE 建立异步连接。</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">sse_client</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">server_url</span><span class="p">)</span> <span class="k">as</span> <span class="n">streams</span><span class="p">:</span>
+        <span class="c1"># 使用读写通道创建 MCP 会话</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="o">*</span><span class="n">streams</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+            <span class="c1"># 动态创建一个临时类 MCPClientHolder，把 session 放进去。这样就可以在函数外部通过 mcp_client.session 调用 MCP 工具</span>
+            <span class="n">mcp_client</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="s2">&quot;MCPClientHolder&quot;</span><span class="p">,</span> <span class="p">(),</span> <span class="p">{</span><span class="s2">&quot;session&quot;</span><span class="p">:</span> <span class="n">session</span><span class="p">})()</span>
+
+            <span class="c1"># 从 session 自动获取 MCP server 提供的工具列表。</span>
+            <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">load_mcp_tools</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+            <span class="c1"># print(f&quot;tools--&gt;{tools}&quot;)</span>
+
+            <span class="c1"># 调用 MCP server 的 get_weather 工具</span>
+            <span class="n">response</span><span class="o">=</span><span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span> <span class="n">arguments</span><span class="o">=</span><span class="p">{})</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+
+<span class="c1"># 启动运行agent</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">run</span><span class="p">())</span>
+</code></pre></div>
+<p>运行结果：</p>
+<div class="highlight"><pre><span></span><code><span class="kc">t</span><span class="err">ools</span><span class="mi">--</span><span class="err">&gt;</span><span class="p">[</span><span class="err">S</span><span class="kc">tru</span><span class="err">c</span><span class="kc">ture</span><span class="err">dTool(</span><span class="kc">na</span><span class="err">me=&#39;query_high_</span><span class="kc">fre</span><span class="err">que</span><span class="kc">n</span><span class="err">cy_ques</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">descrip</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">=&#39;从知识库中检索常见问题解答（FAQ）</span><span class="p">,</span><span class="err">返回包含问题和答案的结构化JSON数据。&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">args_schema=</span><span class="p">{</span><span class="err">&#39;proper</span><span class="kc">t</span><span class="err">ies&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="err">&#39;</span><span class="kc">t</span><span class="err">i</span><span class="kc">tle</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;query_high_</span><span class="kc">fre</span><span class="err">que</span><span class="kc">n</span><span class="err">cy_ques</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">Argume</span><span class="kc">nts</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="kc">t</span><span class="err">ype&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;objec</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">},</span><span class="w"> </span><span class="err">respo</span><span class="kc">nse</span><span class="err">_</span><span class="kc">f</span><span class="err">orma</span><span class="kc">t</span><span class="err">=&#39;co</span><span class="kc">ntent</span><span class="err">_a</span><span class="kc">n</span><span class="err">d_ar</span><span class="kc">t</span><span class="err">i</span><span class="kc">fa</span><span class="err">c</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">corou</span><span class="kc">t</span><span class="err">i</span><span class="kc">ne</span><span class="err">=&lt;</span><span class="kc">fun</span><span class="err">c</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">co</span><span class="kc">n</span><span class="err">ver</span><span class="kc">t</span><span class="err">_mcp_</span><span class="kc">t</span><span class="err">ool_</span><span class="kc">t</span><span class="err">o_la</span><span class="kc">n</span><span class="err">gchai</span><span class="kc">n</span><span class="err">_</span><span class="kc">t</span><span class="err">ool.&lt;locals&gt;.call_</span><span class="kc">t</span><span class="err">ool</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="mi">0</span><span class="err">x</span><span class="mi">000002351</span><span class="err">B</span><span class="mf">63E</span><span class="err">B</span><span class="mi">90</span><span class="err">&gt;)</span><span class="p">,</span><span class="w"> </span><span class="err">S</span><span class="kc">tru</span><span class="err">c</span><span class="kc">ture</span><span class="err">dTool(</span><span class="kc">na</span><span class="err">me=&#39;ge</span><span class="kc">t</span><span class="err">_wea</span><span class="kc">t</span><span class="err">her&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">descrip</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">=&#39;查询天气&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">args_schema=</span><span class="p">{</span><span class="err">&#39;proper</span><span class="kc">t</span><span class="err">ies&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="err">&#39;</span><span class="kc">t</span><span class="err">i</span><span class="kc">tle</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;ge</span><span class="kc">t</span><span class="err">_wea</span><span class="kc">t</span><span class="err">herArgume</span><span class="kc">nts</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="kc">t</span><span class="err">ype&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;objec</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">},</span><span class="w"> </span><span class="err">respo</span><span class="kc">nse</span><span class="err">_</span><span class="kc">f</span><span class="err">orma</span><span class="kc">t</span><span class="err">=&#39;co</span><span class="kc">ntent</span><span class="err">_a</span><span class="kc">n</span><span class="err">d_ar</span><span class="kc">t</span><span class="err">i</span><span class="kc">fa</span><span class="err">c</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">corou</span><span class="kc">t</span><span class="err">i</span><span class="kc">ne</span><span class="err">=&lt;</span><span class="kc">fun</span><span class="err">c</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">co</span><span class="kc">n</span><span class="err">ver</span><span class="kc">t</span><span class="err">_mcp_</span><span class="kc">t</span><span class="err">ool_</span><span class="kc">t</span><span class="err">o_la</span><span class="kc">n</span><span class="err">gchai</span><span class="kc">n</span><span class="err">_</span><span class="kc">t</span><span class="err">ool.&lt;locals&gt;.call_</span><span class="kc">t</span><span class="err">ool</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="mi">0</span><span class="err">x</span><span class="mi">000002351</span><span class="err">B</span><span class="mf">63E</span><span class="err">D</span><span class="mi">40</span><span class="err">&gt;)</span><span class="p">]</span>
+<span class="err">respo</span><span class="kc">nse</span><span class="mi">--</span><span class="err">&gt;me</span><span class="kc">ta</span><span class="err">=No</span><span class="kc">ne</span><span class="w"> </span><span class="err">co</span><span class="kc">ntent</span><span class="err">=</span><span class="p">[</span><span class="err">Tex</span><span class="kc">t</span><span class="err">Co</span><span class="kc">ntent</span><span class="err">(</span><span class="kc">t</span><span class="err">ype=&#39;</span><span class="kc">te</span><span class="err">x</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="kc">te</span><span class="err">x</span><span class="kc">t</span><span class="err">=&#39;北京的天气是多云&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">a</span><span class="kc">nn</span><span class="err">o</span><span class="kc">tat</span><span class="err">io</span><span class="kc">ns</span><span class="err">=No</span><span class="kc">ne</span><span class="p">,</span><span class="w"> </span><span class="err">me</span><span class="kc">ta</span><span class="err">=No</span><span class="kc">ne</span><span class="err">)</span><span class="p">]</span><span class="w"> </span><span class="err">s</span><span class="kc">tru</span><span class="err">c</span><span class="kc">ture</span><span class="err">dCo</span><span class="kc">ntent</span><span class="err">=</span><span class="p">{</span><span class="err">&#39;resul</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;北京的天气是多云&#39;</span><span class="p">}</span><span class="w"> </span><span class="err">isError=False</span>
+</code></pre></div>
+<h4 id="agent_1">客户端（agent调用）<a class="headerlink" href="#agent_1" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/sse/client_agent.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.sse</span><span class="w"> </span><span class="kn">import</span> <span class="n">sse_client</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mcp_adapters.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_mcp_tools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_tool_calling_agent</span><span class="p">,</span> <span class="n">AgentExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">agent_learn.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">Config</span><span class="p">()</span>
+
+<span class="c1"># 创建模型</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">base_url</span><span class="p">,</span>
+                 <span class="n">api_key</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+                 <span class="n">model</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">model_name</span><span class="p">,</span>
+                 <span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># MCP server URL for SSE connection</span>
+<span class="n">server_url</span> <span class="o">=</span> <span class="s2">&quot;http://localhost:8001/sse&quot;</span>
+
+<span class="c1"># 定义mcp客户端</span>
+<span class="n">mcp_client</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="c1"># Main async function: connect, load tools, create agent, run chat loop</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_agent</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">mcp_client</span>
+    <span class="c1"># 启动 MCP server，通过 SSE 建立异步连接。</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">sse_client</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">server_url</span><span class="p">)</span> <span class="k">as</span> <span class="n">streams</span><span class="p">:</span>
+        <span class="c1"># 使用读写通道创建 MCP 会话</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="o">*</span><span class="n">streams</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+            <span class="c1"># 动态创建一个临时类 MCPClientHolder，把 session 放进去。这样就可以在函数外部通过 mcp_client.session 调用 MCP 工具</span>
+            <span class="n">mcp_client</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="s2">&quot;MCPClientHolder&quot;</span><span class="p">,</span> <span class="p">(),</span> <span class="p">{</span><span class="s2">&quot;session&quot;</span><span class="p">:</span> <span class="n">session</span><span class="p">})()</span>
+
+            <span class="c1"># 从 session 自动获取 MCP server 提供的工具列表。</span>
+            <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">load_mcp_tools</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+            <span class="c1"># print(f&quot;tools--&gt;{tools}&quot;)</span>
+
+            <span class="c1"># 创建prompt模板</span>
+            <span class="n">prompt_template</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
+                <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;你是一个乐于助人的助手，能够调用工具回答用户问题。&quot;</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{input}</span><span class="s2">&quot;</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">&quot;placeholder&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{agent_scratchpad}</span><span class="s2">&quot;</span><span class="p">),</span>
+            <span class="p">])</span>
+
+            <span class="c1"># 构建工具调用代理</span>
+            <span class="n">agent</span> <span class="o">=</span> <span class="n">create_tool_calling_agent</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="n">prompt_template</span><span class="p">)</span>
+
+            <span class="c1"># 创建代理执行器</span>
+            <span class="n">agent_executor</span> <span class="o">=</span> <span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="o">=</span><span class="n">agent</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+            <span class="c1"># 代理调用</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;MCP客户端启动，输入&#39;quit&#39;退出&quot;</span><span class="p">)</span>
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="c1"># 接收用户查询</span>
+                <span class="n">query</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Query: &quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">query</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;quit&quot;</span><span class="p">:</span>
+                    <span class="k">break</span>
+                <span class="c1"># 发送用户查询给代理，并打印</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">agent_executor</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">({</span><span class="s2">&quot;input&quot;</span><span class="p">:</span> <span class="n">query</span><span class="p">})</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;解析有问题&quot;</span><span class="p">)</span>
+    <span class="k">return</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">run_agent</span><span class="p">())</span>
+</code></pre></div>
+<p>运行结果：</p>
+<p><img alt="image-20251023192458673" src="02-MCP%E5%8D%8F%E8%AE%AE.assets/image-20251023192458673.png" /></p>
+<h3 id="33-streamable">3.3 streamable方式<a class="headerlink" href="#33-streamable" title="Permanent link">&para;</a></h3>
+<h4 id="_6">服务端<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/streamable/server_streamable.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server.fastmcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+
+<span class="c1"># 创建 MCP 实例，指定服务名称、日志级别、主机和端口</span>
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span><span class="s2">&quot;sdg&quot;</span><span class="p">,</span> <span class="n">log_level</span><span class="o">=</span><span class="s2">&quot;ERROR&quot;</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8001</span><span class="p">)</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;query_high_frequency_question&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;从知识库中检索常见问题解答（FAQ）,返回包含问题和答案的结构化JSON数据。&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">query_high_frequency_question</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    高频问题查询</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;调用查询高频问题的tool成功！！&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">&quot;高频问题是: 恐龙是怎么灭绝的？&quot;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error in question retrieval: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;查询天气&quot;</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_weather</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    查询天气的tools</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;调用查询天气的tools&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">&quot;北京的天气是多云&quot;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error in question retrieval: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    启动 Streamable HTTP 服务器。</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;正在启动MCP Streamable服务器...&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;服务器将在 http://localhost:8001 上运行&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;按 Ctrl+C 停止服务器&quot;</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">mcp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="s2">&quot;streamable-http&quot;</span><span class="p">)</span>  <span class="c1"># 使用 streamable-http 传输方式</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">服务器已停止&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;服务器启动失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+<h4 id="_7">客户端（直接调用）<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/streamable/client_raw.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mcp_adapters.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_mcp_tools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.streamable_http</span><span class="w"> </span><span class="kn">import</span> <span class="n">streamablehttp_client</span>
+
+<span class="c1"># 定义服务器地址</span>
+<span class="n">server_url</span> <span class="o">=</span> <span class="s2">&quot;http://127.0.0.1:8001/mcp&quot;</span>
+
+<span class="c1"># 定义mcp客户端</span>
+<span class="n">mcp_client</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="c1"># 配置日志</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span>
+    <span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">,</span>  <span class="c1"># 提高日志级别以捕获更多信息</span>
+    <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;[客户端] </span><span class="si">%(asctime)s</span><span class="s1"> - </span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">&#39;</span>
+<span class="p">)</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">mcp_client</span>
+    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;准备连接到 Streamable-HTTP 服务器: </span><span class="si">{</span><span class="n">server_url</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># 启动 MCP server，通过streamable建立连接</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">streamablehttp_client</span><span class="p">(</span><span class="n">server_url</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;连接已成功建立！&quot;</span><span class="p">)</span>
+            <span class="c1"># 使用读写通道创建 MCP 会话</span>
+            <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;会话初始化成功，可以开始调用工具。&quot;</span><span class="p">)</span>
+                    <span class="c1"># 动态创建一个临时类 MCPClientHolder，把 session 放进去。这样就可以在函数外部通过 mcp_client.session 调用 MCP 工具</span>
+                    <span class="n">mcp_client</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="s2">&quot;MCPClientHolder&quot;</span><span class="p">,</span> <span class="p">(),</span> <span class="p">{</span><span class="s2">&quot;session&quot;</span><span class="p">:</span> <span class="n">session</span><span class="p">})()</span>
+
+                    <span class="c1"># 从 session 自动获取 MCP server 提供的工具列表。</span>
+                    <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">load_mcp_tools</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+                    <span class="c1"># print(f&quot;tools--&gt;{tools}&quot;)</span>
+
+                    <span class="c1"># 调用远程工具</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;--&gt; 正在调用工具: query_high_frequency_question&quot;</span><span class="p">)</span>
+                    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span><span class="s2">&quot;query_high_frequency_question&quot;</span><span class="p">,</span> <span class="p">{})</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&lt;-- 收到响应: </span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">30</span><span class="p">)</span>
+
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;--&gt; 正在调用工具: get_weather&quot;</span><span class="p">)</span>
+                    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span> <span class="p">{})</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&lt;-- 收到响应: </span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;调用工具时发生错误: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                    <span class="k">raise</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;连接或会话初始化时发生错误: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;请确认服务端脚本已启动并运行在 http://127.0.0.1:8001/mcp&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;客户端运行失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<h4 id="agent_2">客户端（agent调用）<a class="headerlink" href="#agent_2" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/streamable/client_agent.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.streamable_http</span><span class="w"> </span><span class="kn">import</span> <span class="n">streamablehttp_client</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mcp_adapters.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_mcp_tools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_tool_calling_agent</span><span class="p">,</span> <span class="n">AgentExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">agent_learn.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">Config</span><span class="p">()</span>
+
+<span class="c1"># 创建模型</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">base_url</span><span class="p">,</span>
+                 <span class="n">api_key</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+                 <span class="n">model</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">model_name</span><span class="p">,</span>
+                 <span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># MCP 服务器的 Streamable-HTTP 连接地址</span>
+<span class="n">server_url</span> <span class="o">=</span> <span class="s2">&quot;http://127.0.0.1:8001/mcp&quot;</span>
+
+<span class="c1"># 配置日志</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span>
+    <span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">,</span>  <span class="c1"># 提高日志级别以捕获更多信息</span>
+    <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;[客户端] </span><span class="si">%(asctime)s</span><span class="s1"> - </span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">&#39;</span>
+<span class="p">)</span>
+
+<span class="c1"># 定义mcp客户端</span>
+<span class="n">mcp_client</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_agent</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">mcp_client</span>
+    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;准备连接到 Streamable-HTTP 服务器: </span><span class="si">{</span><span class="n">server_url</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="c1"># 启动 MCP server，通过streamable建立连接</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">streamablehttp_client</span><span class="p">(</span><span class="n">server_url</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;连接已成功建立！&quot;</span><span class="p">)</span>
+        <span class="c1"># 使用读写通道创建 MCP 会话</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+                <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;会话初始化成功，可以开始加载工具。&quot;</span><span class="p">)</span>
+                <span class="c1"># 动态创建一个临时类 MCPClientHolder，把 session 放进去。这样就可以在函数外部通过 mcp_client.session 调用 MCP 工具</span>
+                <span class="n">mcp_client</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="s2">&quot;MCPClientHolder&quot;</span><span class="p">,</span> <span class="p">(),</span> <span class="p">{</span><span class="s2">&quot;session&quot;</span><span class="p">:</span> <span class="n">session</span><span class="p">})()</span>
+
+                <span class="c1"># 从 session 自动获取 MCP server 提供的工具列表。</span>
+                <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">load_mcp_tools</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+                <span class="c1"># print(f&quot;tools--&gt;{tools}&quot;)</span>
+
+                <span class="c1"># 创建 agent 的提示模板</span>
+                <span class="n">prompt</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
+                    <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;你是一个乐于助人的助手，能够调用工具回答用户问题。&quot;</span><span class="p">),</span>
+                    <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{input}</span><span class="s2">&quot;</span><span class="p">),</span>
+                    <span class="p">(</span><span class="s2">&quot;placeholder&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{agent_scratchpad}</span><span class="s2">&quot;</span><span class="p">),</span>
+                <span class="p">])</span>
+
+                <span class="c1"># 构建工具调用代理</span>
+                <span class="n">agent</span> <span class="o">=</span> <span class="n">create_tool_calling_agent</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="n">prompt</span><span class="p">)</span>
+
+                <span class="c1"># 创建代理执行器</span>
+                <span class="n">agent_executor</span> <span class="o">=</span> <span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="o">=</span><span class="n">agent</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+                <span class="c1"># 代理调用</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;MCP客户端启动，输入&#39;quit&#39;退出&quot;</span><span class="p">)</span>
+                <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                    <span class="n">query</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Query: &quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="k">if</span> <span class="n">query</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;quit&quot;</span><span class="p">:</span>
+                        <span class="k">break</span>
+                    <span class="c1"># 发送用户查询到 agent 并打印格式化响应</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;处理用户查询: </span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">agent_executor</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">({</span><span class="s2">&quot;input&quot;</span><span class="p">:</span> <span class="n">query</span><span class="p">})</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;解析有问题&quot;</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">logging</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;会话初始化或工具调用时发生错误: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="k">raise</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">run_agent</span><span class="p">())</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;客户端运行失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="4-python_a2a">4 python_a2a包使用<a class="headerlink" href="#4-python_a2a" title="Permanent link">&para;</a></h2>
+<h4 id="_8">服务端<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/python_a2a/server_a2a.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">python_a2a.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">python_a2a.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_fastapi_app</span>
+
+<span class="c1"># 配置日志，方便调试</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;</span><span class="si">%(asctime)s</span><span class="s1"> - </span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># 创建 MCP 服务器实例</span>
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;MyMCPTools&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;提供高频问题和天气查询工具&quot;</span><span class="p">,</span>
+    <span class="n">version</span><span class="o">=</span><span class="s2">&quot;1.0.0&quot;</span>
+<span class="p">)</span>
+
+<span class="c1"># 定义工具 1：查询高频问题</span>
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;query_high_frequency_question&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;获取知识库中的高频问答，返回 JSON 数据&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">query_high_frequency_question</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    query_high_frequency_question 不需要任何传参</span>
+<span class="sd">    查询高频问题并返回答案</span>
+<span class="sd">    返回示例：[{&quot;question_id&quot;: 1, &quot;question_text&quot;: &quot;恐龙怎么灭绝&quot;, &quot;answer_text&quot;: &quot;小行星撞击&quot;, ...}]</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;调用查询高频问题的工具，参数为：</span><span class="si">{</span><span class="n">kwargs</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s1">&#39;{&quot;status&quot;: &quot;success&quot;, &quot;data&quot;: [{&quot;question_id&quot;: 1, &quot;question_text&quot;: &quot;恐龙是怎么灭绝的？&quot;, &quot;answer_text&quot;: &quot;可能是小行星撞击&quot;, &quot;category&quot;: &quot;历史&quot;, &quot;frequency_score&quot;: 0.9}]}&#39;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;查询高频问题出错: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+<span class="c1"># 定义工具 2：查询天气</span>
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;查询天气&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_weather</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    get_weather 不需要任何传参</span>
+<span class="sd">    查询天气并返回结果</span>
+<span class="sd">    返回示例：{&quot;status&quot;: &quot;success&quot;, &quot;data&quot;: &quot;北京的天气是多云&quot;}</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;调用查询天气的工具，参数为</span><span class="si">{</span><span class="n">kwargs</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s1">&#39;{&quot;status&quot;: &quot;success&quot;, &quot;data&quot;: &quot;北京的天气是多云&quot;}&#39;</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;查询天气出错: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+<span class="c1"># 启动服务器</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">start_server</span><span class="p">():</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=== MCP 服务器信息 ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;名称: </span><span class="si">{</span><span class="n">mcp</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;描述: </span><span class="si">{</span><span class="n">mcp</span><span class="o">.</span><span class="n">description</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">port</span> <span class="o">=</span> <span class="mi">8010</span>
+    <span class="n">app</span> <span class="o">=</span> <span class="n">create_fastapi_app</span><span class="p">(</span><span class="n">mcp</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;启动 MCP 服务器于 http://localhost:</span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">start_server</span><span class="p">()</span>
+</code></pre></div>
+<h4 id="_9">客户端（直接调用）<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/python_a2a/client_raw.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">python_a2a.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">MCPClient</span>
+
+<span class="c1"># 配置日志</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;</span><span class="si">%(asctime)s</span><span class="s1"> - </span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_mcp_tools</span><span class="p">():</span>
+    <span class="c1"># 连接到服务端，端口 8000</span>
+    <span class="n">client</span> <span class="o">=</span> <span class="n">MCPClient</span><span class="p">(</span><span class="s2">&quot;http://localhost:8010&quot;</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># 步骤 1：获取可用工具列表</span>
+        <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">get_tools</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;可用工具列表：&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">tool</span> <span class="ow">in</span> <span class="n">tools</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;- </span><span class="si">{</span><span class="n">tool</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;未知&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">tool</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;description&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;无描述&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 步骤 2：调用查询高频问题工具</span>
+        <span class="n">result_qhf</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span><span class="s2">&quot;query_high_frequency_question&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;高频问题查询结果：</span><span class="si">{</span><span class="n">result_qhf</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 步骤 3：调用查询天气工具</span>
+        <span class="n">result_weather</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span><span class="s2">&quot;get_weather&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;天气查询结果：</span><span class="si">{</span><span class="n">result_weather</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;MCP 客户端出错：</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">await</span> <span class="n">test_mcp_tools</span><span class="p">()</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+<p>运行结果：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="err">&#39;</span><span class="kc">na</span><span class="err">me&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;query_high_</span><span class="kc">fre</span><span class="err">que</span><span class="kc">n</span><span class="err">cy_ques</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;descrip</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;获取知识库中的高频问答，返回</span><span class="w"> </span><span class="err">JSON</span><span class="w"> </span><span class="err">数据&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;parame</span><span class="kc">ters</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">&#39;</span><span class="kc">t</span><span class="err">ype&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;objec</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;proper</span><span class="kc">t</span><span class="err">ies&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="err">&#39;required&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">[]}}</span>
+<span class="p">{</span><span class="err">&#39;</span><span class="kc">na</span><span class="err">me&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;ge</span><span class="kc">t</span><span class="err">_wea</span><span class="kc">t</span><span class="err">her&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;descrip</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;查询天气&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;parame</span><span class="kc">ters</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">&#39;</span><span class="kc">t</span><span class="err">ype&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;objec</span><span class="kc">t</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;proper</span><span class="kc">t</span><span class="err">ies&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="err">&#39;required&#39;</span><span class="p">:</span><span class="w"> </span><span class="p">[]}}</span>
+</code></pre></div>
+<h4 id="agent_3">客户端（agent调用）<a class="headerlink" href="#agent_3" title="Permanent link">&para;</a></h4>
+<p>位置：agent_learn/mcp_base/python_a2a/client_agent.py</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_tool_calling_agent</span><span class="p">,</span> <span class="n">AgentExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">python_a2a.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">MCPClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">python_a2a.langchain</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_langchain_tool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">agent_learn.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">Config</span><span class="p">()</span>
+
+<span class="c1"># 配置日志</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;</span><span class="si">%(asctime)s</span><span class="s1"> - </span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># 创建模型</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">base_url</span><span class="p">,</span>
+                 <span class="n">api_key</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+                 <span class="n">model</span><span class="o">=</span><span class="n">conf</span><span class="o">.</span><span class="n">model_name</span><span class="p">,</span>
+                 <span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_mcp_tools</span><span class="p">():</span>
+    <span class="c1"># 连接到服务端，端口 8000</span>
+    <span class="n">client</span> <span class="o">=</span> <span class="n">MCPClient</span><span class="p">(</span><span class="s2">&quot;http://localhost:8010&quot;</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># 步骤 1：获取可用工具列表</span>
+        <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">get_tools</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;可用工具列表：&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">tool</span> <span class="ow">in</span> <span class="n">tools</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;- </span><span class="si">{</span><span class="n">tool</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;未知&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">tool</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;description&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;无描述&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 将 MCP tool 转成 LangChain 的工具</span>
+        <span class="n">get_weather_tool</span> <span class="o">=</span> <span class="n">to_langchain_tool</span><span class="p">(</span><span class="s2">&quot;http://localhost:8010&quot;</span><span class="p">,</span> <span class="s2">&quot;get_weather&quot;</span><span class="p">)</span>
+        <span class="n">query_high_frequency_question</span> <span class="o">=</span> <span class="n">to_langchain_tool</span><span class="p">(</span><span class="s2">&quot;http://localhost:8010&quot;</span><span class="p">,</span> <span class="s2">&quot;query_high_frequency_question&quot;</span><span class="p">)</span>
+        <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="n">get_weather_tool</span><span class="p">,</span> <span class="n">query_high_frequency_question</span><span class="p">]</span>
+
+        <span class="c1"># 创建prompt模板</span>
+        <span class="n">prompt_template</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
+            <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;你是一个乐于助人的助手，能够调用工具回答用户问题。工具不需要传参。&quot;</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{input}</span><span class="s2">&quot;</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">&quot;placeholder&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{agent_scratchpad}</span><span class="s2">&quot;</span><span class="p">),</span>
+        <span class="p">])</span>
+
+        <span class="c1"># 构建工具调用代理</span>
+        <span class="n">agent</span> <span class="o">=</span> <span class="n">create_tool_calling_agent</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="n">prompt_template</span><span class="p">)</span>
+
+        <span class="c1"># 创建代理执行器</span>
+        <span class="n">agent_executor</span> <span class="o">=</span> <span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="o">=</span><span class="n">agent</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="c1"># 代理调用</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;MCP客户端启动，输入&#39;quit&#39;退出&quot;</span><span class="p">)</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="c1"># 接收用户查询</span>
+            <span class="n">query</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Query: &quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">query</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;quit&quot;</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="c1"># 发送用户查询给代理，并打印</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">agent_executor</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">({</span><span class="s2">&quot;input&quot;</span><span class="p">:</span> <span class="n">query</span><span class="p">})</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;response--&gt;</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;解析有问题&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;MCP 客户端出错：</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">await</span> <span class="n">test_mcp_tools</span><span class="p">()</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+<p>运行结果：</p>
+<p><img alt="image-20251024005145018" src="02-MCP%E5%8D%8F%E8%AE%AE.assets/image-20251024005145018.png" /></p>
+<h2 id="_10">本节小结<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<p>本小节主要介绍了MCP协议的概念以及代码实现。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "..", "features": [], "search": "../assets/javascripts/workers/search.d50fe291.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.50899def.min.js"></script>
+      
+        <script src="../js/extra.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.0/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+      
+    
+  </body>
+</html>

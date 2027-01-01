@@ -1,0 +1,100 @@
+# PROGRESS · webview 〔本项目活记忆 · 状态机〕
+
+> **作用**:这是项目的“存档点”。任意 AI、任意重启会话,读它即可知道当前做到哪、下一步做什么、踩过什么坑。
+> **更新时机**:每完成一个有意义步骤、每次会话结束前。
+> **格式要求**:时间倒序,最新在上;短、准、可接力。
+
+---
+
+## 当前状态 (最后更新: 2027-01-01 · by AI)
+
+- **阶段**:`初始化 — 方案已确认为「Python 3.11 生成索引 + nginx 静态托管」,需求文档已同步更新,等待用户确认剩余待确认项(仓库/SSH_HOST/SSH_USER/project 入仓)后进入 06 六步流程第 ① 步建仓`
+- **上一步完成**:根据用户确认(同意切换方案;服务器有公网 IP、有 Docker、可开 8005)重写 `00-project-context.md`、`01-requirements.md`、本文件:技术栈改为构建期 Python + nginx 运行时、健康检查改为 `/healthz`、渲染方案改为 nginx 原生托管(去掉 iframe)、补充手机端适配验收标准。
+- **下一步 (TODO 第一条)**:拿到仓库信息与 `SSH_HOST`/`SSH_USER` 后,执行第 ① 步:建 GitHub 仓库 + 提示配置 Secrets。
+- **阻塞项**:待用户提供 GitHub 仓库归属/可见性、服务器公网地址与 SSH 用户、`project/` 是否入仓。
+
+---
+
+## 待办清单 (TODO,按优先级)
+
+### 第 0 批 · 需求与方案确认
+- [x] 读取 `standards/README.md`、`00`~`06` 并复述理解
+- [x] 勘察 `project/` 现状:1 个项目(`第十三章 基于A2A旅行智能助手（多智能体）`),86 文件 / 21 目录 / 8.7 MB,MkDocs Material 静态站点
+- [x] 初版方案(Streamlit + iframe)评估后**否决**,切换为「Python 生成索引 + nginx 静态托管」
+- [x] 重写 `00-project-context.md`、`01-requirements.md`(US-1~US-5,含移动端验收)、`PROGRESS.md`
+- [ ] **等用户确认**:GitHub 仓库归属/可见性、`SSH_HOST`、`SSH_USER`、`project/` 是否随仓库提交
+- [ ] 确认后进入第 ① 步建仓
+
+### 第 1 批 · 第 ① 步 建仓 + 配 Secrets
+- [ ] `git init` + 最小引导提交(`.gitignore`、占位 `README.md`、`standards/`、`project/` 视确认结果)
+- [ ] `gh repo create` 建仓并 push `main`(main 只放最小引导,不做真实开发)
+- [ ] 提示用户配置 GitHub Secrets:`SSH_PRIVATE_KEY` / `SSH_HOST` / `SSH_USER`,等待用户确认「已配置」
+- [ ] `gh secret list` 核对后进入第 ② 步
+
+### 第 2 批 · 第 ② 步 开 feature 分支
+- [ ] 创建 Issue(US-1,后续 US-2~US-5 视情况拆 Issue)
+- [ ] `git switch -c feature/<issue>-<desc>`,报分支名待确认
+
+### 第 3 批 · 第 ③ 步 模块化开发(逐模块汇报 + 确认门 3)
+- [ ] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
+- [ ] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
+- [ ] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
+- [ ] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
+- [ ] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
+
+### 第 4 批 · 第 ④ 步 本地 CI 自检(AI 执行)
+- [ ] `python build.py` 本地生成 `dist/`,检查产物与链接
+- [ ] `ruff format --check .` + `ruff check .`
+- [ ] `pytest --cov --cov-fail-under=80`
+- [ ] 本地起 nginx 或用 python http.server 粗验 (若本机 Docker 可用则 `docker build` + 容器冒烟 `/healthz`、`/`、中文路径页面)
+- [ ] 更新本文件并向用户汇报覆盖率与结果
+
+### 第 5 批 · 第 ⑤ 步 触发 PR
+- [ ] push feature 分支,`gh pr create --base main`(PR 描述含 What/Why/Test + `closes #<issue>`)
+- [ ] `gh run watch` 盯 CI(含 `docker build` + 容器冒烟),报 PR 链接与 CI 状态后**硬停**,等人工 Review 与合并(不自行合并、不加 `--delete-branch`)
+
+### 第 6 批 · 第 ⑥ 步 人工合并 → CD
+- [ ] 合并后盯 CD:部署目录 `/opt/webview`,容器 `webview`,主机端口优先 8005(占用时 8005-8010 回退)
+- [ ] 验收:`curl -fsS http://<host>:<port>/healthz` 返回 `ok`;手机/浏览器访问首页与项目页;汇报最终端口、访问地址、健康检查结果
+- [ ] 会话结束前更新本文件(状态/TODO/ADR/GOTCHAS/里程碑)
+
+---
+
+## 关键决策记录 (ADR)
+
+| 日期 | 决策 | 理由 |
+|---|---|---|
+| 2027-01-01 | 技术栈:Python 3.11(构建期生成器,标准库)+ `nginx:alpine` 运行时 + pytest + ruff + Docker 多阶段,端口 8005 | 用户目标是把内容放服务器、手机查看;nginx 原生托管最稳最快,运行镜像极小,无运行时 Python 进程 |
+| 2027-01-01 | 放弃 Streamlit + iframe 方案(原 ADR 被本条取代) | 手机端 iframe 双层滚动/高度裁切、`enableStaticServing` 非公开能力、镜像大启动慢;与「完整展示静态 HTML」目标不匹配 |
+| 2027-01-01 | 项目发现采用构建期**动态扫描** `project/` 一级子目录,生成静态首页卡片 | 需求「有几个项目就生成几个」,新增文件夹零改代码,仅需重新构建 |
+| 2027-01-01 | 每个项目额外生成文件清单页(含嵌套目录/文件大小/链接),不依赖 nginx autoindex | 手机端可读、可控样式、能统计 86 文件/21 目录并验收,同时支持无 index.html 的项目 |
+| 2027-01-01 | 健康检查使用 nginx 独立 `/healthz` 返回 200 `ok` | 不依赖磁盘页面,CD 判断明确 |
+| 2027-01-01 | `project/`(8.7 MB 公开教学素材)随仓库进 Git;`dist/` 生成物不入库 | 保证 CI/CD 构建时数据齐全、部署自包含(待用户最终确认) |
+
+---
+
+## 已知坑 (GOTCHAS)
+
+- **中文/空格/全角括号路径**:项目目录名含中文、空格、全角括号,生成链接与 nginx 请求均需整体 percent-encoding;MkDocs 内部链接已是编码形式。验证:真实 nginx 下 curl 编码 URL 返回 200。
+- **MkDocs 使用相对路径**:该站点资源链接为相对路径(如 `assets/stylesheets/...`、`img/AI.jpg`),必须保留目录层级与末尾斜杠/文件名语义,不能把页面拍平;直接以 `/projects/<encoded>/<encoded>.html` 访问时需确认所有相对资源正确解析。
+- **`.gz` 文件与 gzip**:`sitemap.xml.gz` 等压缩文件不能与 nginx `gzip`/`gzip_static` 冲突导致响应被误解码;需要确认 MIME 与是否需要为 `.gz` 单独处理(下发给浏览器为 application/gzip 或允许下载)。
+- **nginx 中文路径与 `try_files`**:location 规则避免把 `.assets/` 等目录或编码路径错误重写到 404;`location /` 下静态文件直出,`/healthz` 用精确匹配 `location = /healthz`。
+- **点文件泄露**:nginx 默认会直接提供 `.git` 等点文件,必须显式 `location ~ /\. { deny all; }` 并拒绝目录列举(`autoindex off`)。
+- **Docker 多阶段与构建上下文**:`Dockerfile` 中 build 阶段需 `COPY project/` 与 `webview/`、`build.py`;`.dockerignore` 必须排除 `dist/`(避免旧产物进镜像)但**不能排除 `project/`**。
+- **CD 端口占用**:`docker run` 报 `port is already allocated`(exit 125)时按 `05` 第 4 节在 8005-8010 区间回退,不要删除他人容器;健康检查需短重试等待 nginx 就绪。
+- **路径穿越**:生成器遇到 `..`、绝对路径、指向 `project/` 外的符号链接必须忽略/报错,禁止把根目录外文件写入清单或产物(单测覆盖)。
+- **构建产物与 Git**:`dist/`、`__pycache__/`、`.pytest_cache/`、`.ruff_cache/` 必须进 `.gitignore`。
+
+---
+
+## 里程碑 (DONE)
+
+- [x] 方案确认:放弃 Streamlit,采用 Python 生成 + nginx 静态托管(等待用户确认剩余项后进入建仓)
+- [ ] 第 ① 步:建仓 + Secrets 配置完成
+- [ ] 第 ② 步:feature 分支就绪
+- [ ] 第 ③ 步:模块 A~E 完成并逐模块确认
+- [ ] 第 ④ 步:本地门禁全绿(记录命令/覆盖率)
+- [ ] 第 ⑤ 步:PR 创建、CI 绿
+- [ ] 第 ⑥ 步:人工合并、CD 部署成功、健康检查通过
+
+> 反臃肿:里程碑超过 15 条时,把更早内容合并成一行摘要,保持本文件可快速阅读。
