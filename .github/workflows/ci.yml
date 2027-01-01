@@ -71,14 +71,21 @@ jobs:
           [ "$body" = "ok" ] || { echo "healthz 响应异常: $body"; exit 1; }
           echo "healthz ok"
 
-          echo ">> 首页与核心页面"
-          curl -fsS http://127.0.0.1:8005/ | grep -q "第十三章 基于A2A旅行智能助手（多智能体）"
-          curl -fsS http://127.0.0.1:8005/ | grep -q "文件清单"
+          echo ">> 首页与动态项目发现"
+          expected_projects="$(find project -mindepth 1 -maxdepth 1 -type d -not -name '.*' | wc -l)"
+          expected_files="$(find project -type f -not -path '*/.*' | wc -l)"
+          home="$(curl -fsS http://127.0.0.1:8005/)"
+          echo "$home" | grep -q "第十三章 基于A2A旅行智能助手（多智能体）"
+          echo "$home" | grep -q "EduRAG"
+          echo "$home" | grep -q "文件清单"
+          cards="$(printf '%s' "$home" | grep -o 'class="card"' | wc -l)"
+          echo "首页卡片: $cards / 项目目录: $expected_projects"
+          [ "$cards" -eq "$expected_projects" ] || { echo "首页卡片数与项目目录数不符"; exit 1; }
+
+          python3 deploy/smoke_check.py
 
           proj_enc="%E7%AC%AC%E5%8D%81%E4%B8%89%E7%AB%A0%20%E5%9F%BA%E4%BA%8EA2A%E6%97%85%E8%A1%8C%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B%EF%BC%88%E5%A4%9A%E6%99%BA%E8%83%BD%E4%BD%93%EF%BC%89"
           curl -fsS "http://127.0.0.1:8005/projects/${proj_enc}/" | grep -q "SmartVoyage"
-          curl -fsS "http://127.0.0.1:8005/files/${proj_enc}.html" | grep -q "共 86 个文件"
-
           chapter_enc="%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9A%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D/01-%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D.html"
           curl -fsS "http://127.0.0.1:8005/projects/${proj_enc}/${chapter_enc}" >/dev/null
 
@@ -90,10 +97,15 @@ jobs:
           curl -fsS "$img_url" >/dev/null
           curl -fsSI "$img_url" | tr 'A-Z' 'a-z' | grep -q 'content-type: image/jpeg'
 
-          echo ">> 资源完整性(应为 86 个文件)"
+          edurag_css="http://127.0.0.1:8005/projects/EduRAG/assets/stylesheets/main.2a3383ac.min.css"
+          curl -fsS "$edurag_css" >/dev/null
+          curl -fsSI "$edurag_css" | tr 'A-Z' 'a-z' | grep -q 'content-type: text/css'
+          curl -fsS "http://127.0.0.1:8005/projects/EduRAG/index.html" | grep -q "EduRAG"
+
+          echo ">> 资源完整性(应与 project/ 可见文件数一致)"
           count="$(docker exec webview-ci sh -c 'find /usr/share/nginx/html/projects -type f | wc -l' | tr -d ' ')"
-          echo "copied files: $count"
-          [ "$count" = "86" ] || { echo "复制文件数不符: $count"; exit 1; }
+          echo "copied files: $count / expected: $expected_files"
+          [ "$count" -eq "$expected_files" ] || { echo "复制文件数不符: $count / $expected_files"; exit 1; }
 
           echo ">> 安全与 404"
           status_dot="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8005/.env)"

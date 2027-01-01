@@ -268,27 +268,50 @@ def test_build_site_rejects_unsafe_dist_dir(tmp_path, dist_case):
 @pytest.mark.skipif(not REAL_PROJECT_ROOT.is_dir(), reason="真实 project/ 目录不存在")
 def test_build_site_real_project_smoke(tmp_path):
     dist = tmp_path / "dist"
+    visible_dirs = sorted(
+        p.name
+        for p in REAL_PROJECT_ROOT.iterdir()
+        if p.is_dir() and not p.is_symlink() and not p.name.startswith(".")
+    )
+    total_files = sum(
+        1
+        for p in REAL_PROJECT_ROOT.rglob("*")
+        if p.is_file()
+        and not p.is_symlink()
+        and not any(part.startswith(".") for part in p.relative_to(REAL_PROJECT_ROOT).parts)
+    )
 
     result = build_site(REAL_PROJECT_ROOT, dist)
 
-    assert result.project_count == 1
+    assert result.project_count == len(visible_dirs)
+    assert result.project_count >= 2
     # 本机沙箱可能拦截个别敏感文件读取(计入 skipped);CI 干净环境应全部复制。
-    assert result.copied_files + result.skipped_files == 86
-    assert result.copied_files >= 80
-    assert result.skipped_files <= 6
+    assert result.copied_files + result.skipped_files == total_files
+    assert result.copied_files >= total_files - 10
+    assert result.skipped_files <= 10
+
     index_html = (dist / "index.html").read_text(encoding="utf-8")
-    assert "第十三章 基于A2A旅行智能助手（多智能体）" in index_html
-    assert (
-        "/projects/%E7%AC%AC%E5%8D%81%E4%B8%89%E7%AB%A0%20%E5%9F%BA%E4%BA%8EA2A"
-        "%E6%97%85%E8%A1%8C%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B%EF%BC%88%E5%A4%9A"
-        "%E6%99%BA%E8%83%BD%E4%BD%93%EF%BC%89/" in index_html
-    )
-    files_page = (dist / "files" / "第十三章 基于A2A旅行智能助手（多智能体）.html").read_text(
-        encoding="utf-8"
-    )
-    assert "共 86 个文件 · 19 个目录" in files_page
-    assert "第二章：项目技术" in files_page
-    assert (dist / "projects" / "第十三章 基于A2A旅行智能助手（多智能体）" / "index.html").is_file()
+    assert index_html.count('class="card"') == len(visible_dirs)
+    for name in visible_dirs:
+        assert name in index_html
+        assert (dist / "files" / f"{name}.html").is_file()
+        src = REAL_PROJECT_ROOT / name
+        entries = [
+            p
+            for p in src.rglob("*")
+            if not p.is_symlink()
+            and not any(part.startswith(".") for part in p.relative_to(src).parts)
+        ]
+        files_count = sum(1 for p in entries if p.is_file())
+        dirs_count = sum(1 for p in entries if p.is_dir())
+        files_page = (dist / "files" / f"{name}.html").read_text(encoding="utf-8")
+        assert f"共 {files_count} 个文件 · {dirs_count} 个目录" in files_page
+        if (src / "index.html").is_file():
+            assert (dist / "projects" / name / "index.html").is_file()
+
+    assert "第二章：项目技术" in (
+        dist / "files" / "第十三章 基于A2A旅行智能助手（多智能体）.html"
+    ).read_text(encoding="utf-8")
     assert (
         dist
         / "projects"
