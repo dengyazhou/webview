@@ -8,9 +8,9 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A 工程骨架、模块 B scanner 已完成(26 测试通过,scanner 覆盖率 91%),待确认后进入模块 C`
-- **上一步完成**:模块 B `webview/scanner.py`(项目发现、文件树、文件分类、隐藏项/越界符号链接/不可读文件跳过、统计)+ `tests/test_scanner.py` 26 用例;修正文档:示例项目实际为 86 文件 / 19 个子目录(此前 21 含根路径与 `.`)。
-- **下一步 (TODO 第一条)**:模块 C `webview/urls.py` + 单测。
+- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A/B/C 已完成(72 测试通过,urls 覆盖率 100%),待确认后进入模块 D`
+- **上一步完成**:模块 C `webview/urls.py`(percent-encoding、BASE_PATH 规范化、项目/清单页/文件 URL 生成、相对路径校验、`resolve_under` 防越界/符号链接逃逸)+ `tests/test_urls.py` 46 用例;全量 72 测试通过。
+- **下一步 (TODO 第一条)**:模块 D `webview/builder.py` + `build.py`。
 
 ---
 
@@ -37,7 +37,7 @@
 ### 第 3 批 · 第 ③ 步 模块化开发(逐模块汇报 + 确认门 3)
 - [x] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
 - [x] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
-- [ ] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
+- [x] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
 - [ ] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
 - [ ] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
 
