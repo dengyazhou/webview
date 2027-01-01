@@ -15,3 +15,7 @@ dist/
 .DS_Store
 .env
 .workbuddy/
+
+# GitHub 单文件 100MB 限制:大视频素材不入库,由本机 rsync 直接维护在服务器上
+project/NLP基础/01_mkdocs_NLP/img/fanyi.mp4
+project/NLP基础/01_mkdocs_NLP/img/xunfei.mp4

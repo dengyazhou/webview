@@ -38,9 +38,10 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
           set -e
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$SSH_USER@$SSH_HOST" "mkdir -p /opt/webview"
-          rsync -az --delete \
-            -e "ssh -i ~/.ssh/deploy_key -o BatchMode=yes" \
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "$SSH_USER@$SSH_HOST" "mkdir -p /opt/webview"
+          # -c 按内容校验和比对:本机先传过大素材后,即便 mtime 与 GitHub checkout 不同也不会重复上传
+          rsync -azc --delete --info=progress2 \
+            -e "ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3" \
             --exclude '.git' \
             --exclude '.github' \
             --exclude '.venv' \
@@ -52,6 +53,7 @@ jobs:
             --exclude '.coverage' \
             --exclude 'standards' \
             --exclude 'tests' \
+            --exclude '*.mp4' \
             ./ "$SSH_USER@$SSH_HOST:/opt/webview/"
 
       - name: Build and deploy on server
@@ -60,5 +62,5 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
           set -e
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "$SSH_USER@$SSH_HOST" \
             "cd /opt/webview && APP_HOST='$SSH_HOST' bash deploy/deploy.sh"

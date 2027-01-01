@@ -194,7 +194,9 @@ def test_cd_workflow_deploys_only_on_main_and_uses_secrets():
     assert "deploy/deploy.sh" in runs
     assert "/opt/webview" in runs
     assert "--delete" in runs
+    assert "rsync -azc" in runs  # 按内容校验和比对,避免重复上传大素材
     assert "standards" in runs  # rsync 排除项
+    assert "--exclude '*.mp4'" in runs  # 超过 GitHub 100MB 限制的视频由本机直传维护
 
 
 def test_workflows_contain_no_hardcoded_private_keys():
