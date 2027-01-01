@@ -102,10 +102,15 @@ jobs:
           curl -fsSI "$edurag_css" | tr 'A-Z' 'a-z' | grep -q 'content-type: text/css'
           curl -fsS "http://127.0.0.1:8005/projects/EduRAG/index.html" | grep -q "EduRAG"
 
-          echo ">> 资源完整性(应与 project/ 可见文件数一致)"
+          echo ">> 资源完整性(应与 project/ 可见文件数 + 生成的兼容入口页数一致)"
+          generated_index=0
+          while IFS= read -r -d '' d; do
+            [ -f "$d/index.html" ] || generated_index=$((generated_index + 1))
+          done < <(find project -mindepth 1 -maxdepth 1 -type d -not -name '.*' -print0)
+          expected_total=$((expected_files + generated_index))
           count="$(docker exec webview-ci sh -c 'find /usr/share/nginx/html/projects -type f | wc -l' | tr -d ' ')"
-          echo "copied files: $count / expected: $expected_files"
-          [ "$count" -eq "$expected_files" ] || { echo "复制文件数不符: $count / $expected_files"; exit 1; }
+          echo "copied files: $count / expected: $expected_total (源 $expected_files + 兼容入口 $generated_index)"
+          [ "$count" -eq "$expected_total" ] || { echo "复制文件数不符: $count / $expected_total"; exit 1; }
 
           echo ">> 安全与 404"
           status_dot="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8005/.env)"

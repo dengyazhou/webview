@@ -172,11 +172,13 @@ def test_ci_smoke_checks_mobile_assets_encoding_and_security():
     assert "content-type: image/jpeg" in docker_runs
     assert "expected_projects" in docker_runs
     assert "expected_files" in docker_runs
+    assert "generated_index" in docker_runs  # 无 index.html 项目的兼容入口页
     assert 'class="card"' in docker_runs
     assert "deploy/smoke_check.py" in docker_runs
     smoke = (REPO_ROOT / "deploy" / "smoke_check.py").read_text(encoding="utf-8")
     assert "共 {file_count} 个文件" in smoke
     assert "urllib.parse.quote" in smoke
+    assert 'f"{base}/projects/{enc}/"' in smoke  # 每个项目都应可打开
     assert "403" in docker_runs
     assert "404" in docker_runs
 
