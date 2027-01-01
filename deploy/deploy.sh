@@ -14,6 +14,11 @@ IMAGE_REGISTRY="${IMAGE_REGISTRY:-}"
 
 cd "$DEPLOY_DIR"
 
+# 统一静态素材读权限:避免 0600 文件复制进镜像后 nginx 进程无权读取(返回 403)。
+if [ -d "$DEPLOY_DIR/project" ]; then
+  chmod -R a+rX "$DEPLOY_DIR/project"
+fi
+
 # 基础镜像源:显式指定 IMAGE_REGISTRY 时只用它;否则按候选顺序回退(Docker Hub 不可达时走国内镜像)。
 if [ -n "$IMAGE_REGISTRY" ]; then
   REGISTRY_CANDIDATES=("$IMAGE_REGISTRY")
