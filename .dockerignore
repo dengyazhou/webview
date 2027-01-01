@@ -1,0 +1,16 @@
+.git
+.gitignore
+.workbuddy
+.DS_Store
+dist
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+standards
+tests
+requirements-dev.txt
+pyproject.toml
+README.md

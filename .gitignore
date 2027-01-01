@@ -10,6 +10,7 @@ htmlcov/
 dist/
 
 # Local / tooling
+.venv/
 .DS_Store
 .env
 .workbuddy/

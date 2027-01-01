@@ -8,10 +8,9 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`初始化 — 方案已确认为「Python 3.11 生成索引 + nginx 静态托管」,需求文档已同步更新,等待用户确认剩余待确认项(仓库/SSH_HOST/SSH_USER/project 入仓)后进入 06 六步流程第 ① 步建仓`
-- **上一步完成**:根据用户确认(同意切换方案;服务器有公网 IP、有 Docker、可开 8005)重写 `00-project-context.md`、`01-requirements.md`、本文件:技术栈改为构建期 Python + nginx 运行时、健康检查改为 `/healthz`、渲染方案改为 nginx 原生托管(去掉 iframe)、补充手机端适配验收标准。
-- **下一步 (TODO 第一条)**:拿到仓库信息与 `SSH_HOST`/`SSH_USER` 后,执行第 ① 步:建 GitHub 仓库 + 提示配置 Secrets。
-- **阻塞项**:待用户提供 GitHub 仓库归属/可见性、服务器公网地址与 SSH 用户、`project/` 是否入仓。
+- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A 工程骨架已完成,待确认后进入模块 B`
+- **上一步完成**:第①步建仓 dengyazhou/webview(public)、Secrets 已配置;第②步创建 Issue #1 并切出 `feature/1-project-webview`;模块 A:pyproject.toml、requirements*.txt、.dockerignore、.gitignore、README、本地 .venv(Python 3.11 + ruff 0.17.8 + pytest 8.4.2)。
+- **下一步 (TODO 第一条)**:模块 B `webview/scanner.py` + 单测。
 
 ---
 
@@ -36,7 +35,7 @@
 - [ ] `git switch -c feature/<issue>-<desc>`,报分支名待确认
 
 ### 第 3 批 · 第 ③ 步 模块化开发(逐模块汇报 + 确认门 3)
-- [ ] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
+- [x] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
 - [ ] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
 - [ ] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
 - [ ] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
