@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: 格式 / 静态检查 / 测试 / 覆盖率
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Ruff check
+        run: ruff check .
+
+      - name: Pytest with coverage gate
+        run: pytest --cov --cov-fail-under=80
+
+  docker:
+    name: Docker 构建 + 容器冒烟
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple -t webview:ci .
+
+      - name: Run container
+        run: docker run -d --name webview-ci -p 8005:8005 webview:ci
+
+      - name: Smoke test endpoints
+        run: |
+          set -e
+          echo ">> 等待 /healthz"
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8005/healthz >/dev/null 2>&1; then
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "healthz 超时"
+              docker logs webview-ci || true
+              exit 1
+            fi
+            sleep 1
+          done
+
+          body="$(curl -fsS http://127.0.0.1:8005/healthz)"
+          [ "$body" = "ok" ] || { echo "healthz 响应异常: $body"; exit 1; }
+          echo "healthz ok"
+
+          echo ">> 首页与核心页面"
+          curl -fsS http://127.0.0.1:8005/ | grep -q "第十三章 基于A2A旅行智能助手（多智能体）"
+          curl -fsS http://127.0.0.1:8005/ | grep -q "文件清单"
+
+          proj_enc="%E7%AC%AC%E5%8D%81%E4%B8%89%E7%AB%A0%20%E5%9F%BA%E4%BA%8EA2A%E6%97%85%E8%A1%8C%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B%EF%BC%88%E5%A4%9A%E6%99%BA%E8%83%BD%E4%BD%93%EF%BC%89"
+          curl -fsS "http://127.0.0.1:8005/projects/${proj_enc}/" | grep -q "SmartVoyage"
+          curl -fsS "http://127.0.0.1:8005/files/${proj_enc}.html" | grep -q "共 86 个文件"
+
+          chapter_enc="%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9A%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D/01-%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D.html"
+          curl -fsS "http://127.0.0.1:8005/projects/${proj_enc}/${chapter_enc}" >/dev/null
+
+          css_url="http://127.0.0.1:8005/projects/${proj_enc}/assets/stylesheets/main.7e37652d.min.css"
+          curl -fsS "$css_url" >/dev/null
+          curl -fsSI "$css_url" | tr 'A-Z' 'a-z' | grep -q 'content-type: text/css'
+
+          img_url="http://127.0.0.1:8005/projects/${proj_enc}/img/AI.jpg"
+          curl -fsS "$img_url" >/dev/null
+          curl -fsSI "$img_url" | tr 'A-Z' 'a-z' | grep -q 'content-type: image/jpeg'
+
+          echo ">> 资源完整性(应为 86 个文件)"
+          count="$(docker exec webview-ci sh -c 'find /usr/share/nginx/html/projects -type f | wc -l' | tr -d ' ')"
+          echo "copied files: $count"
+          [ "$count" = "86" ] || { echo "复制文件数不符: $count"; exit 1; }
+
+          echo ">> 安全与 404"
+          status_dot="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8005/.env)"
+          [ "$status_dot" = "403" ] || { echo "点文件应返回 403, 实际 $status_dot"; exit 1; }
+          status_404="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8005/no-such-page)"
+          [ "$status_404" = "404" ] || { echo "未知路径应返回 404, 实际 $status_404"; exit 1; }
+          curl -s http://127.0.0.1:8005/no-such-page | grep -q "404"
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker logs webview-ci || true
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f webview-ci || true

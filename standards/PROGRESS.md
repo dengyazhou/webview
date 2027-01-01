@@ -8,11 +8,10 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ③ 步 模块化开发中(feature/1-project-webview):模块 A~D 已完成(99 测试通过,总覆盖率 97%),待确认后进入模块 E`
-- **上一步完成**:模块 D `webview/builder.py` + `build.py`:生成响应式首页卡片、项目文件清单页、404 页与 `static/webview.css`;按扫描树复制项目内容到 `dist/projects/`;校验 `DIST_DIR` 不得与 `PROJECT_DIR` 重叠防误删;`build.py` 支持 `PROJECT_DIR`/`DIST_DIR`/`BASE_PATH` 环境变量,失败返回退出码 1。
-- **下一步 (TODO 第一条)**:模块 E `deploy/nginx.conf` + `Dockerfile` 多阶段 + `.github/workflows/ci.yml` / `cd.yml`。
-
----
+- **阶段**:`第 ④ 步 本地 CI 自检通过(本地 docker 守护进程未运行,docker build 交由 CI),等待人类确认门 4 后推送并创建 PR(第 ⑤ 步)`
+- **上一步完成**:模块 E 完成(`deploy/nginx.conf`、`deploy/deploy.sh`、多阶段 `Dockerfile`、`.github/workflows/ci.yml`、`cd.yml`、`tests/test_deploy_config.py`);本地全量门禁全绿:114 passed,总覆盖率 97%;本地 HTTP 冒烟:首页卡片 1、项目页/清单页/章节页 200、CSS/JS/图片 MIME 正确;因本机沙箱拦截 2 个素材读取,本地少 1 个 HTML 页(02-代码实现.html)404,CI 干净环境应全部 200。
+- **下一步 (TODO 第一条)**:用户确认后 push `feature/1-project-webview`、`gh pr create` 并汇报 CI。
+- **阻塞项**:无(等待人工确认门 4)。
 
 ## 待办清单 (TODO,按优先级)
 
@@ -39,14 +38,14 @@
 - [x] 模块 B:`webview/scanner.py`(项目发现、文件树、文件分类、隐藏/异常/符号链接处理)+ 单测
 - [x] 模块 C:`webview/urls.py`(percent-encoding URL 生成、路径规范化、路径穿越防护)+ 单测
 - [x] 模块 D:`webview/builder.py` + `build.py`(生成响应式首页卡片、项目文件清单页、404 页;拷贝/输出到 `dist/`)+ 单测
-- [ ] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
+- [x] 模块 E:`deploy/nginx.conf`(8005、`/healthz`、gzip、缓存、禁点文件/目录列举、正确 MIME、中文路径)+ `Dockerfile` 多阶段 + `.github/workflows/ci.yml` + `cd.yml`(端口回退 8005-8010)
 
 ### 第 4 批 · 第 ④ 步 本地 CI 自检(AI 执行)
-- [ ] `python build.py` 本地生成 `dist/`,检查产物与链接
-- [ ] `ruff format --check .` + `ruff check .`
-- [ ] `pytest --cov --cov-fail-under=80`
-- [ ] 本地起 nginx 或用 python http.server 粗验 (若本机 Docker 可用则 `docker build` + 容器冒烟 `/healthz`、`/`、中文路径页面)
-- [ ] 更新本文件并向用户汇报覆盖率与结果
+- [x] `python build.py` 本地生成 `dist/`,检查产物与链接(本地沙箱跳过 2 个敏感读文件:84 复制 + 2 跳过 = 86)
+- [x] `ruff format --check .` + `ruff check .` 全绿
+- [x] `pytest --cov --cov-fail-under=80` 全绿:114 passed,总覆盖率 97%(builder/build/urls 100%,scanner 91%)
+- [x] 本地 HTTP 冒烟(`python -m http.server` 同类验证):首页 200 卡片 1、清单页 200 含「共 86 个文件」、8/9 HTML 页 200(1 个因本机沙箱未复制而 404,仅本机)、css text/css、js text/javascript、jpg image/jpeg;本机 docker 守护进程未运行,`docker build` 与 nginx 容器冒烟交由 CI
+- [x] 更新本文件并向用户汇报覆盖率与结果
 
 ### 第 5 批 · 第 ⑤ 步 触发 PR
 - [ ] push feature 分支,`gh pr create --base main`(PR 描述含 What/Why/Test + `closes #<issue>`)
@@ -86,6 +85,7 @@
 - **目录统计口径**:`find . -type d | wc -l` 含根路径与 `.` 会多算 2(示例项目得 21,实际子目录 19);`file_count` 只算可见文件(隐藏文件不计)。验证:scanner 真实项目冒烟测试断言 86 文件 / 19 子目录。
 - **本机沙箱拦截个别素材文件读取**:本机 WorkBuddy 沙箱对 `project/.../02-代码实现.html` 与 `search/search_index.json` 读操作有 broker 拦截(日志 `Broker 文件操作被敏感读裁决阻止`),导致本地全量 build 跳过 2 个文件(copied 84 + skipped 2 = 86);这是本机沙箱限制,CI/服务器干净环境应为 0 跳过。真实项目冒烟测试断言 `copied + skipped == 86` 且 `copied >= 80`;模块 E 的 CI 容器冒烟需重点核对这两个文件在容器内可访问(200)并观察日志。
 - **站点首页/返回链接尾斜杠**:`join_url('/webview')` 得到 `/webview`(无尾斜杠),`/webview` 会被 nginx 301 再到 `/webview/`;builder 统一用 `_home_url()` 输出 `/webview/` 或 `/`。验证:测试断言 `href="/webview/"`。
+- **本机重复构建到已有 `dist/` 可能被沙箱安全删除拦截**:本机 WorkBuddy 安全删除守卫在 `shutil.rmtree(dist)` 超过 50 文件时输出 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`;本地验证请用全新输出目录(`DIST_DIR=$(mktemp -d)/dist`),CI/服务器不受影响。
 - **构建产物与 Git**:`dist/`、`__pycache__/`、`.pytest_cache/`、`.ruff_cache/` 必须进 `.gitignore`。
 
 ---
