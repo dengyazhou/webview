@@ -8,10 +8,10 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ⑥ 步 CD 首次运行失败(服务器无法直连 Docker Hub 拉基础镜像),修复分支 fix/3-docker-registry-fallback 本地完成,待推 PR`
-- **上一步完成**:PR #2 已合并(5238f4c);CD run 53106123780 中 Checkout/Prepare SSH/Sync code 成功,`Build and deploy on server` 在 `FROM python:3.11-slim` 处失败:`failed to resolve reference docker.io/library/python:3.11-slim ... connect: connection refused`。修复:Dockerfile 增加 `ARG REGISTRY=docker.io` 且两处 FROM 用 `${REGISTRY}/library/...`,去掉 `# syntax=`;`deploy.sh` 支持 `IMAGE_REGISTRY` 显式指定与 5 个候选镜像源回退(docker.io → docker.m.daocloud.io → docker.1ms.run → docker.xuanyuan.me → mirror.ccs.tencentyun.com);本地桩程序验证回退逻辑通过,测试 115 passed。
-- **下一步 (TODO 第一条)**:push 修复分支并开 PR → 合并 → 观察 CD 再次运行,确认最终端口、访问地址与 `/healthz`。
-- **阻塞项**:等待用户合并修复 PR。
+- **阶段**:`新增 EduRAG 项目(2 个项目上线准备中):动态发现已自动识别,CI/单测断言已从写死数量改为按磁盘动态校验,待 PR 合并后 CD 自动上线`
+- **上一步完成**:首次 CD 全链路跑通,站点在 `http://118.89.184.174:8005` 运行(容器 webview,端口 8005)。现用户在 `project/` 下新增 `EduRAG`(437 文件 / 21 子目录 / 约 50 MB,含 index.html,MkDocs Material 9.6),共 2 个项目 523 文件。本地构建已生成 2 张卡片;将 `ci.yml`、单测中写死的「1 项目 / 86 文件」改为动态按 `project/` 实际内容核对,并抽出 `deploy/smoke_check.py`;本地 115 passed、覆盖率 97%、ruff 与 YAML 校验通过。
+- **下一步 (TODO 第一条)**:push 分支、开 PR、合并后 CD 重新部署,公网核对首页 2 张卡片与 EduRAG 内容。
+- **阻塞项**:等待用户确认 PR。
 
 ## 待办清单 (TODO,按优先级)
 

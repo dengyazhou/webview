@@ -165,10 +165,16 @@ def test_ci_smoke_checks_mobile_assets_encoding_and_security():
     data = _load_workflow(CI_YML)
     docker_runs = "\n".join(step.get("run", "") for step in data["jobs"]["docker"]["steps"])
     assert 'grep -q "第十三章 基于A2A旅行智能助手（多智能体）"' in docker_runs
+    assert 'grep -q "EduRAG"' in docker_runs
     assert "content-type: text/css" in docker_runs
     assert "content-type: image/jpeg" in docker_runs
-    assert "共 86 个文件" in docker_runs
-    assert '= "86"' in docker_runs
+    assert "expected_projects" in docker_runs
+    assert "expected_files" in docker_runs
+    assert 'class="card"' in docker_runs
+    assert "deploy/smoke_check.py" in docker_runs
+    smoke = (REPO_ROOT / "deploy" / "smoke_check.py").read_text(encoding="utf-8")
+    assert "共 {file_count} 个文件" in smoke
+    assert "urllib.parse.quote" in smoke
     assert "403" in docker_runs
     assert "404" in docker_runs
 

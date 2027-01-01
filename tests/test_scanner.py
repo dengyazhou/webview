@@ -202,19 +202,39 @@ def test_scan_projects_skips_symlinked_project_dir(tmp_path):
 @pytest.mark.skipif(not REAL_PROJECT_ROOT.is_dir(), reason="真实 project/ 目录不存在")
 def test_real_project_smoke():
     projects = scan_projects(REAL_PROJECT_ROOT)
+    visible_dirs = sorted(
+        p.name
+        for p in REAL_PROJECT_ROOT.iterdir()
+        if p.is_dir() and not p.is_symlink() and not p.name.startswith(".")
+    )
 
-    assert len(projects) == 1
-    project = projects[0]
-    assert project.name == "第十三章 基于A2A旅行智能助手（多智能体）"
-    assert project.has_index is True
-    assert project.file_count == 86
-    assert project.dir_count == 19
-    assert project.total_bytes > 0
-    # 顶层应同时包含章节目录与站点入口文件
-    top = {node.name for node in project.tree}
-    assert "index.html" in top
-    assert "第一章：项目介绍" in top
-    assert any(node.is_dir for node in project.tree)
+    # 动态发现:一级可见子目录有几个,就发现几个项目(新增项目无需改测试)
+    assert [p.name for p in projects] == visible_dirs
+    assert len(projects) >= 2
+
+    for project in projects:
+        src = REAL_PROJECT_ROOT / project.name
+        entries = [
+            p
+            for p in src.rglob("*")
+            if not p.is_symlink()
+            and not any(part.startswith(".") for part in p.relative_to(src).parts)
+        ]
+        assert project.file_count == sum(1 for p in entries if p.is_file())
+        assert project.dir_count == sum(1 for p in entries if p.is_dir())
+        assert project.total_bytes > 0
+        assert project.has_index == (src / "index.html").is_file()
+
+    by_name = {p.name: p for p in projects}
+    chapter = by_name.get("第十三章 基于A2A旅行智能助手（多智能体）")
+    if chapter is not None:
+        top = {node.name for node in chapter.tree}
+        assert "index.html" in top
+        assert "第一章：项目介绍" in top
+        assert any(node.is_dir for node in chapter.tree)
+    edurag = by_name.get("EduRAG")
+    if edurag is not None:
+        assert edurag.has_index is True
 
 
 def test_tree_node_defaults_are_independent():
