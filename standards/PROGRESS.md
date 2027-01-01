@@ -8,10 +8,10 @@
 
 ## 当前状态 (最后更新: 2027-01-01 · by AI)
 
-- **阶段**:`第 ④ 步 本地 CI 自检通过(本地 docker 守护进程未运行,docker build 交由 CI),等待人类确认门 4 后推送并创建 PR(第 ⑤ 步)`
-- **上一步完成**:模块 E 完成(`deploy/nginx.conf`、`deploy/deploy.sh`、多阶段 `Dockerfile`、`.github/workflows/ci.yml`、`cd.yml`、`tests/test_deploy_config.py`);本地全量门禁全绿:114 passed,总覆盖率 97%;本地 HTTP 冒烟:首页卡片 1、项目页/清单页/章节页 200、CSS/JS/图片 MIME 正确;因本机沙箱拦截 2 个素材读取,本地少 1 个 HTML 页(02-代码实现.html)404,CI 干净环境应全部 200。
-- **下一步 (TODO 第一条)**:用户确认后 push `feature/1-project-webview`、`gh pr create` 并汇报 CI。
-- **阻塞项**:无(等待人工确认门 4)。
+- **阶段**:`第 ⑤ 步 PR #2 已创建,CI 全绿(2/2),停在确认门 5 等待人工 Review 与合并(AI 不自行合并)`
+- **上一步完成**:push `feature/1-project-webview`,创建 PR https://github.com/dengyazhou/webview/pull/2 (body 含 `Closes #1`);CI 两个 job 均通过:`格式 / 静态检查 / 测试 / 覆盖率` 20s、`Docker 构建 + 容器冒烟` 21s(容器内复制文件数 86、healthz ok、首页/清单页/编码章节页 200、CSS text/css、图片 image/jpeg、点文件 403、未知路径 404)。PR 状态 MERGEABLE。
+- **下一步 (TODO 第一条)**:用户 Review 并合并 PR #2 → 观察 CD(`.github/workflows/cd.yml`)部署到服务器 `/opt/webview`,核对最终端口(8005,冲突时 8005-8010 回退)与 `curl /healthz`。
+- **阻塞项**:等待人工合并(确认门 5)。
 
 ## 待办清单 (TODO,按优先级)
 
@@ -24,14 +24,14 @@
 - [ ] 确认后进入第 ① 步建仓
 
 ### 第 1 批 · 第 ① 步 建仓 + 配 Secrets
-- [ ] `git init` + 最小引导提交(`.gitignore`、占位 `README.md`、`standards/`、`project/` 视确认结果)
-- [ ] `gh repo create` 建仓并 push `main`(main 只放最小引导,不做真实开发)
-- [ ] 提示用户配置 GitHub Secrets:`SSH_PRIVATE_KEY` / `SSH_HOST` / `SSH_USER`,等待用户确认「已配置」
-- [ ] `gh secret list` 核对后进入第 ② 步
+- [x] `git init` + 最小引导提交(`.gitignore`、占位 `README.md`、`standards/`、`project/` 视确认结果)
+- [x] `gh repo create` 建仓并 push `main`(main 只放最小引导,不做真实开发)
+- [x] 提示用户配置 GitHub Secrets:`SSH_PRIVATE_KEY` / `SSH_HOST` / `SSH_USER`,等待用户确认「已配置」
+- [x] `gh secret list` 核对后进入第 ② 步
 
 ### 第 2 批 · 第 ② 步 开 feature 分支
-- [ ] 创建 Issue(US-1,后续 US-2~US-5 视情况拆 Issue)
-- [ ] `git switch -c feature/<issue>-<desc>`,报分支名待确认
+- [x] 创建 Issue(US-1,后续 US-2~US-5 视情况拆 Issue)
+- [x] `git switch -c feature/<issue>-<desc>`,报分支名待确认
 
 ### 第 3 批 · 第 ③ 步 模块化开发(逐模块汇报 + 确认门 3)
 - [x] 模块 A:工程骨架(`pyproject.toml`、`requirements-dev.txt`、`requirements.txt`、`.gitignore`、`.dockerignore`、`README.md`)
@@ -48,8 +48,8 @@
 - [x] 更新本文件并向用户汇报覆盖率与结果
 
 ### 第 5 批 · 第 ⑤ 步 触发 PR
-- [ ] push feature 分支,`gh pr create --base main`(PR 描述含 What/Why/Test + `closes #<issue>`)
-- [ ] `gh run watch` 盯 CI(含 `docker build` + 容器冒烟),报 PR 链接与 CI 状态后**硬停**,等人工 Review 与合并(不自行合并、不加 `--delete-branch`)
+- [x] push feature 分支,`gh pr create --base main`(PR 描述含 What/Why/Test + `closes #<issue>`)
+- [x] `gh run watch` 盯 CI(含 `docker build` + 容器冒烟),报 PR 链接与 CI 状态后**硬停**,等人工 Review 与合并(不自行合并、不加 `--delete-branch`)
 
 ### 第 6 批 · 第 ⑥ 步 人工合并 → CD
 - [ ] 合并后盯 CD:部署目录 `/opt/webview`,容器 `webview`,主机端口优先 8005(占用时 8005-8010 回退)
