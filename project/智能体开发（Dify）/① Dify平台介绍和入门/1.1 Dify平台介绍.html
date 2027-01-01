@@ -1,0 +1,1224 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../index.html">
+      
+      
+        <link rel="next" href="1.2Dify%E7%9A%84%E5%85%A5%E9%97%A8%E5%AE%9E%E6%88%98.html">
+      
+      
+      <link rel="icon" href="../img/AI.jpg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.21">
+    
+    
+      
+        <title>1.1 Dify平台介绍 - 智能体开发（Dify）V7.5</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.2a3383ac.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#11-dify" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../index.html" title="智能体开发（Dify）V7.5" class="md-header__button md-logo" aria-label="智能体开发（Dify）V7.5" data-md-component="logo">
+      
+  <img src="../img/AI.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体开发（Dify）V7.5
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              1.1 Dify平台介绍
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="智能体开发（Dify）V7.5" class="md-nav__button md-logo" aria-label="智能体开发（Dify）V7.5" data-md-component="logo">
+      
+  <img src="../img/AI.jpg" alt="logo">
+
+    </a>
+    智能体开发（Dify）V7.5
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    首页
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ① Dify平台介绍和入门
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            ① Dify平台介绍和入门
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    1.1 Dify平台介绍
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="1.1%20Dify%E5%B9%B3%E5%8F%B0%E4%BB%8B%E7%BB%8D.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    1.1 Dify平台介绍
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      一、Dify平台介绍
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dify_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      二、Dify的安装
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、Dify的安装">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-wslwindows-subsystem-for-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 安装 WSL（Windows Subsystem for Linux）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker-desktop" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 安装 Docker Desktop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 安装dify环境
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 安装dify环境">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1下载dify项目压缩包
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 进入项目根目录找到docker文件夹
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-env" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 env文件重命名
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.4 右键打开命令行
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.5 运行docker环境
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      4 启动dify
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dify_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      三、第一个Dify案例
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、第一个Dify案例">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 大模型接入
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 创建一个应用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 试运行工作流
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#difycoze" class="md-nav__link">
+    <span class="md-ellipsis">
+      四、 Dify和Coze的对比
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="1.2Dify%E7%9A%84%E5%85%A5%E9%97%A8%E5%AE%9E%E6%88%98.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    1.2 Dify平台入门实战-大语言模型微调语料构建
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ② Dify平台进阶使用
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            ② Dify平台进阶使用
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E2%91%A1%20Dify%E5%B9%B3%E5%8F%B0%E8%BF%9B%E9%98%B6%E4%BD%BF%E7%94%A8/2.1%20Docker%E7%9A%84%E5%8E%9F%E7%90%86%E5%92%8C%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.1 Docker的原理和基本使用
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E2%91%A1%20Dify%E5%B9%B3%E5%8F%B0%E8%BF%9B%E9%98%B6%E4%BD%BF%E7%94%A8/2.2-dify%E6%8E%A5%E5%85%A5%E7%9F%A5%E8%AF%86%E5%BA%93.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.2 RAG和知识库
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E2%91%A1%20Dify%E5%B9%B3%E5%8F%B0%E8%BF%9B%E9%98%B6%E4%BD%BF%E7%94%A8/2.3-dify%E6%8E%A5%E5%85%A5%E5%A4%96%E9%83%A8%E7%9F%A5%E8%AF%86%E5%BA%93ragflow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.3 Dify接入外部知识库
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ③ Dify平台项目案例
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            ③ Dify平台项目案例
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E2%91%A2%20Dify%E5%B9%B3%E5%8F%B0%E9%A1%B9%E7%9B%AE%E6%A1%88%E4%BE%8B/3.1%20%E6%99%BA%E8%83%BD%E6%B3%95%E5%BE%8B%E5%8A%A9%E6%89%8B.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    3.1 智能法律助手
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      一、Dify平台介绍
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dify_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      二、Dify的安装
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、Dify的安装">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-wslwindows-subsystem-for-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 安装 WSL（Windows Subsystem for Linux）
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker-desktop" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 安装 Docker Desktop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 安装dify环境
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 安装dify环境">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1下载dify项目压缩包
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 进入项目根目录找到docker文件夹
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-env" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 env文件重命名
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.4 右键打开命令行
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.5 运行docker环境
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-dify" class="md-nav__link">
+    <span class="md-ellipsis">
+      4 启动dify
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dify_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      三、第一个Dify案例
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、第一个Dify案例">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 大模型接入
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 创建一个应用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 试运行工作流
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#difycoze" class="md-nav__link">
+    <span class="md-ellipsis">
+      四、 Dify和Coze的对比
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="11-dify">1.1 Dify平台介绍<a class="headerlink" href="#11-dify" title="Permanent link">&para;</a></h1>
+<h2 id="_1">学习目标<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>了解什么是Dify以及和Coze的区别</li>
+<li>掌握Dify基于docker的安装方式</li>
+<li>掌握Dify添加大模型</li>
+<li>实现第一个Dify案例</li>
+</ul>
+<h2 id="dify">一、Dify平台介绍<a class="headerlink" href="#dify" title="Permanent link">&para;</a></h2>
+<p><strong>Dify</strong> 是一款开源的大语言模型(LLM) 应用开发平台。它融合了后端即服务（Backend as Service, Baas） 的理念，使开发者可以快速搭建生产级的生成式 AI 应用。即使你是非技术人员，也能参与到 AI 应用的定义和数据运营过程中。</p>
+<p>由于 Dify 内置了构建 LLM 应用所需的关键技术栈，包括对数百个模型的支持、直观的 Prompt 编排界面、高质量的 RAG 引擎、稳健的 Agent 框架、灵活的流程编排，并同时提供了一套易用的界面和 API。这为开发者节省了许多重复造轮子的时间，使其可以专注在创新和业务需求上。</p>
+<p>拓展：什么是Backend as Service</p>
+<blockquote>
+<p>Backend as a Service（后端即服务，简称 BaaS）是一种云计算服务模式，它为移动应用和 Web 应用的开发者提供预先构建好的后端基础设施和功能服务，让开发者无需从零开始搭建和维护复杂的服务器端系统。</p>
+<p>BaaS 平台通过统一的应用程序编程接口（API）和软件开发工具包（SDK），<strong>将常见的后端功能封装成即插即用的服务</strong>。下表列举了典型 BaaS 提供商通常会包含的核心服务。</p>
+<p>BaaS 就像是为应用开发准备的“标准化后端模块工具箱”。它通过将通用的后端功能服务化，让你能像搭积木一样快速构建应用的后端支撑，从而将宝贵的资源集中在创造独特的前端业务逻辑和用户体验上</p>
+</blockquote>
+<p>和前面我们所学过的Coze相似， Dify也是一个基于“工作流”编排的框架，能够以比较低的成本实现一个复杂的Agent。 但在实际工作中，Coze和Dify的定位有所不同，具体细节我在本章的第四小节再进行对比。</p>
+<p><img src="../img/image-20251109152940506.png" alt="image-20251109152940506" style="zoom:67%;" /></p>
+<h2 id="dify_1">二、Dify的安装<a class="headerlink" href="#dify_1" title="Permanent link">&para;</a></h2>
+<p>在安装 Dify 之前，请确保您的机器满足以下最低系统要求：</p>
+<ul>
+<li>CPU &gt;= 2 Core</li>
+<li>RAM &gt;= 4 GiB</li>
+</ul>
+<p>同时注意，在安装的过程中，需要严格按照教案的顺序执行，确保每个过程都正常执行。否则dify将无法正常运行。</p>
+<h3 id="1-wslwindows-subsystem-for-linux">1  安装 WSL（Windows Subsystem for Linux）<a class="headerlink" href="#1-wslwindows-subsystem-for-linux" title="Permanent link">&para;</a></h3>
+<p>什么是WSL？ </p>
+<blockquote>
+<p>WSL（Windows Subsystem for Linux）是微软推出的一项功能，它允许你在 Windows 系统上直接运行原生的 Linux 可执行文件，无需配置传统的虚拟机或采用双系统启动方式</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">特性维度</th>
+<th style="text-align: left;">详细说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>核心定义</strong></td>
+<td style="text-align: left;">Windows 的一个子系统，提供一个兼容层，用于在 Windows 上原生运行 Linux 二进制可执行文件（ELF格式）。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>主要版本</strong></td>
+<td style="text-align: left;"><strong>WSL 1</strong>：通过转换层将 Linux 系统调用实时翻译为 Windows 系统调用8。<strong>WSL 2</strong>：基于轻量级虚拟机运行真实的 Linux 内核，提供完整的系统调用兼容性。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>本质区别</strong></td>
+<td style="text-align: left;">WSL 1 是<strong>翻译层</strong>；WSL 2 是<strong>轻量级虚拟机</strong>（包含真实Linux内核）。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>核心优势</strong></td>
+<td style="text-align: left;"><strong>无缝集成</strong>（同时使用Windows和Linux应用与文件系统）、<strong>高性能与轻量级</strong>（启动快，资源占用远低于传统虚拟机）、<strong>出色的兼容性</strong>（特别是WSL 2，可运行Docker等复杂应用）。</td>
+</tr>
+</tbody>
+</table>
+<p>因为Docker只能在linux上运行，所以需要先安装WSL。我们需要安装的是WSL2(<strong>推荐且默认的版本</strong>)。 </p>
+</blockquote>
+<p>参考地址：<a href="https://link.juejin.cn?target=https%3A%2F%2Flearn.microsoft.com%2Fzh-cn%2Fwindows%2Fwsl%2Finstall">WSL安装</a></p>
+<p><strong>使用命令行安装WSL</strong>
+打开具有管理员权限的 PowerShell，运行以下命令以安装 WSL，使用默认的：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">wsl</span><span class="w"> </span><span class="nt">--install</span>
+</code></pre></div>
+<p>或运行：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">wsl</span><span class="p">.</span><span class="nc">exe</span><span class="w"> </span><span class="nt">--install</span><span class="w"> </span><span class="nt">-d</span><span class="w"> </span><span class="nt">ubuntu</span>
+</code></pre></div>
+<p>安装完成后，重启电脑以完成配置。 如果提示需要你注册账户， 注册一个自己能记得住的账号和密码即可，后续基本不会使用到。 </p>
+<p><strong>使用应用商店安装WSL</strong>
+如果直接运行 上述命令报错，可以通过 Microsoft Store 搜索 "Linux" 并选择合适的 Ubuntu 版本进行安装。安装完成后，系统会提示你设置用户名和密码。</p>
+<p>常见问题：</p>
+<ol>
+<li>403： 使用windows的应用商店搜索 "linux"， 下载ubuntu 22.0.4 TSL</li>
+<li>网络连接超时：更换更好的网络环境 ， 挂梯子</li>
+<li>提示内容包含”虚拟化“相关内容：确认自己的机器是否有虚拟化功能，以及进入BIOS系统进行开启</li>
+<li>下载速度非常慢：同超时解决办法，但是如果在30min以内能下载完成，建议等待。切换网络重新下载中或许引入其他问题</li>
+</ol>
+<hr />
+<h3 id="2-docker-desktop">2 安装 Docker Desktop<a class="headerlink" href="#2-docker-desktop" title="Permanent link">&para;</a></h3>
+<p>注意：这一步需要确保WSL已经安装完毕。</p>
+<ol>
+<li><strong>下载 Docker Desktop</strong>
+   前往 <a href="https://link.juejin.cn?target=https%3A%2F%2Fdocs.docker.com%2Fdesktop%2Fsetup%2Finstall%2Fwindows-install%2F%23wsl-2-backend">Docker 官方文档</a> 下载适用于 Windows 的 Docker Desktop。</li>
+<li><strong>安装并配置 Docker</strong>
+   根据安装向导完成 Docker 的安装，并确保启用了 WSL 2 后端支持。这将允许 Docker 在 WSL 环境中无缝运行。</li>
+</ol>
+<p>安装完毕，进入设置页面（右上角齿轮）</p>
+<p><img src="../img/image-20251109184442633.png" alt="image-20251109184442633" style="zoom:67%;" /></p>
+<hr />
+<p>修改配置，如下：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">&quot;registry-mirrors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="s2">&quot;https://docker.m.daocloud.io&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="s2">&quot;https://hub-mirror.c.163.com&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="s2">&quot;https://mirror.baidubce.com&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="s2">&quot;https://ccr.ccs.tencentyun.com&quot;</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="p">]</span>
+</code></pre></div>
+<p>这一步的操作主要是为了给docker增加国内的镜像源，以便加快拉取镜像的速度。同时也可以不连外网实现镜像拉取</p>
+<p>这个对比pip更迫切，因为镜像文件往往比python库要大的多。</p>
+<h3 id="3-dify">3 安装dify环境<a class="headerlink" href="#3-dify" title="Permanent link">&para;</a></h3>
+<h4 id="31dify">3.1下载dify项目压缩包<a class="headerlink" href="#31dify" title="Permanent link">&para;</a></h4>
+<p>可以克隆也可以直接下载</p>
+<p><img src="../img/image-20250428153234792.png" alt="image-20250428153234792" style="zoom:33%;" /></p>
+<p>克隆命令：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/langgenius/dify.git
+</code></pre></div>
+<p>网络比较差的同学可以直接使用课程提供的下载好的代码（版本往往不是最新的，需要注意）。</p>
+<h4 id="32-docker">3.2 进入项目根目录找到docker文件夹<a class="headerlink" href="#32-docker" title="Permanent link">&para;</a></h4>
+<p><img src="../img/image-20250428153146464.png" alt="image-20250428153146464" style="zoom:50%;" /></p>
+<h4 id="33-env">3.3 env文件重命名<a class="headerlink" href="#33-env" title="Permanent link">&para;</a></h4>
+<p><img src="../img/image-20250429085744561.png" alt="image-20250429085744561" style="zoom:50%;" /></p>
+<h4 id="34">3.4 右键打开命令行<a class="headerlink" href="#34" title="Permanent link">&para;</a></h4>
+<p><img src="../img/image-20250428153332953.png" alt="image-20250428153332953" style="zoom:33%;" /></p>
+<h4 id="35-docker">3.5 运行docker环境<a class="headerlink" href="#35-docker" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker compose up -d
+</code></pre></div>
+<p><img src="../img/image-20250428153408823.png" alt="image-20250428153408823" style="zoom:50%;" /></p>
+<p>这里对网络有一定的要求，需要先拉取镜像再启动， 一次不成功的可以多尝试几次。</p>
+<p>docker compose up -d 命令的原理如下：</p>
+<p><img alt="PixPin_2025-11-25_18-01-31" src="img/PixPin_2025-11-25_18-01-31.png" /></p>
+<h3 id="4-dify">4 启动dify<a class="headerlink" href="#4-dify" title="Permanent link">&para;</a></h3>
+<p>在浏览器地址栏输入即可安装：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>http://127.0.0.1/install
+</code></pre></div>
+<p>首次登录需进行注册：</p>
+<p><img src="../img/image-20251109151147727.png" alt="image-20251109151147727" style="zoom:67%;" /></p>
+<p>dify的主界面如下所示：</p>
+<p><img src="../img/image-20251109151344471.png" alt="image-20251109151344471" style="zoom:67%;" /></p>
+<h2 id="dify_2">三、第一个Dify案例<a class="headerlink" href="#dify_2" title="Permanent link">&para;</a></h2>
+<h3 id="1">1 大模型接入<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<p>在 Dify 中，我们按模型的使用场景将模型分为以下3类：</p>
+<ol>
+<li><strong>系统推理模型</strong>。 在创建的应用中，用的是该类型的模型。智聊、对话名称生成、下一步问题建议用的也是推理模型。</li>
+<li><strong>Embedding 模型</strong>。在知识库中，将分段过的文档做 Embedding 用的是该类型的模型。在使用了知识库的应用中，将用户的提问做 Embedding 处理也是用的该类型的模型。</li>
+<li><strong>语音转文字模型</strong>。将对话型应用中，将语音转文字用的是该类型的模型。</li>
+</ol>
+<p>在 Dify 的 <code>设置 &gt; 模型供应商</code> 中设置要接入的模型。</p>
+<p><img src="../img/image-20251109151700153.png" alt="image-20251109151700153" style="zoom:67%;" /></p>
+<p>添加大模型：</p>
+<p><img alt="image-20251204174416256" src="img/image-20251204174416256.png" /></p>
+<p>设置默认的大模型：</p>
+<p><img alt="image-20251204174429843" src="img/image-20251204174429843.png" /></p>
+<p>拓展：在dify中接入ollama: </p>
+<p><img src="img/image-20251204174447498.png" alt="image-20251204174447498" style="zoom:67%;" /></p>
+<p>对话和补全：</p>
+<ul>
+<li>对话：/api/chat，有角色。 System、user、assistant</li>
+<li>补全：/api/generate，没有角色。就是基于用户的提示词，继续往后输出</li>
+</ul>
+<p>添加成功，则一定是通的（ollama插件会自动调用对话）。如果遇到了连接拒绝，可以先看一下：ollama服务启动的时候是不是只监听127.0.0.1 （默认，代表本机）</p>
+<p>解决方案，如果在企业中遇到了ollama无法远程访问的情况，也是一样：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OLLAMA_HOST</span><span class="o">=</span><span class="s2">&quot;0.0.0.0:11434&quot;</span><span class="w"> </span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># 0.0.0.0 代表所有的IP都进行监听</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ollama<span class="w"> </span>serve
+</code></pre></div>
+<p><strong>ollama</strong>一般用在本地的测试或者实验，如果生产环境部署，一般我们使用<strong>vllm</strong>，用法和<strong>ollama</strong>类似。</p>
+<h3 id="2">2  创建一个应用<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<p>在“工作室”页面创建一个空白应用，如下：</p>
+<p><img src="../img/image-20251109154651177.png" alt="image-20251109154651177" style="zoom:67%;" /></p>
+<p>在这里我们可以看到，Dify中“应用”的概念和Coze不同， 这里的应用是工作流或者是对话流， 而不是Coze中完整的智能体或者h5应用。</p>
+<p>搭建一个简单的工作流：</p>
+<p><img src="../img/image-20251109155114313.png" alt="image-20251109155114313" style="zoom:67%;" /></p>
+<p>首先，第一步，在“开始”工作流增加一个query字段，如下：</p>
+<p><img src="../img/image-20251109155312293.png" alt="image-20251109155312293" style="zoom:67%;" /></p>
+<p>添加一个LLM节点，如下：</p>
+<p><img src="../img/image-20251109155451149.png" alt="image-20251109155451149" style="zoom:67%;" /></p>
+<p>设置LLM节点中各变量：</p>
+<p><img src="../img/image-20251109155434319.png" alt="image-20251109155434319" style="zoom:67%;" /></p>
+<p>系统提示词：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">你是一个无所不能的助手</span><span class="err">，</span><span class="n">能够根据用户输入的问题返回对应的答案</span>
+</code></pre></div>
+<p>添加一个结束节点，并接收LLM节点的输出作为输入：</p>
+<p><img src="../img/image-20251109155709233.png" alt="image-20251109155709233" style="zoom:67%;" /></p>
+<h3 id="3">3 试运行工作流<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>点击试运行，输入</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">西安有什么好吃的</span>
+</code></pre></div>
+<p>如下图：</p>
+<p><img src="../img/image-20251109160021139.png" alt="image-20251109160021139" style="zoom:67%;" /></p>
+<p>结果如下：</p>
+<p><img src="../img/image-20251109160107536.png" alt="image-20251109160107536" style="zoom:67%;" /></p>
+<h2 id="difycoze">四、 Dify和Coze的对比<a class="headerlink" href="#difycoze" title="Permanent link">&para;</a></h2>
+<p>虽然Dify和Coze看起来都像是基于“工作流”，但是两者的定位略有不同，它们在设计哲学、目标用户和适用场景上有着明显的区别：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">比较维度</th>
+<th style="text-align: left;">Coze（扣子）</th>
+<th style="text-align: left;">Dify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>核心定位</strong></td>
+<td style="text-align: left;"><strong>面向消费者的AI应用商店/生态</strong>，强调快速、易用的对话式AI（Bot）开发</td>
+<td style="text-align: left;"><strong>面向开发者的LLMOps与BaaS平台</strong>，强调生产级AI应用的全生命周期管理</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>设计理念</strong></td>
+<td style="text-align: left;"><strong>模块化套件</strong>（Coze Studio用于构建，Coze Loop用于监控优化）</td>
+<td style="text-align: left;"><strong>集成化平台</strong>，提供从原型到部署的一体化体验</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>目标用户</strong></td>
+<td style="text-align: left;"><strong>非技术人员、产品/运营、内容创作者</strong>，零代码快速上手</td>
+<td style="text-align: left;"><strong>开发者、AI工程师、企业技术团队</strong>，需要一定技术背景</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>技术栈</strong></td>
+<td style="text-align: left;">后端：Golang；前端：React+TypeScript</td>
+<td style="text-align: left;">后端：Python/Flask；前端：Next.js+TypeScript</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>模型支持</strong></td>
+<td style="text-align: left;">优先集成字节及国内模型（如豆包），生态相对封闭</td>
+<td style="text-align: left;"><strong>支持超50个开源与商用模型</strong>，强调模型中立与灵活性，避免供应商锁定</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>功能重心</strong></td>
+<td style="text-align: left;"><strong>卓越的对话体验</strong>，易于发布到字节系平台（如飞书、抖音）</td>
+<td style="text-align: left;"><strong>复杂工作流编排与RAG</strong>，提供精细控制和强大的知识库管理能力</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>部署与数据</strong></td>
+<td style="text-align: left;">主要以SaaS服务为主；数据由平台托管</td>
+<td style="text-align: left;"><strong>支持强大的私有化部署</strong>，保障数据安全与合规，适合金融、医疗等行业</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>开源协议</strong></td>
+<td style="text-align: left;">部分组件开源（Apache-2.0）</td>
+<td style="text-align: left;">开源（Apache-2.0），采用Open-Core模式</td>
+</tr>
+</tbody>
+</table>
+<p>在实际工作中，我们该如何选择？</p>
+<p>在以下情况下，果断选择 Coze：</p>
+<ul>
+<li>身份是新手、运营或内容创作者，想零代码在几分钟内搭建一个AI聊天机器人。</li>
+<li>核心需求是快速原型验证，或者为抖音、飞书等平台制作一个营销助手、客服机器人。</li>
+<li>不关心底层技术细节，追求“开箱即用”的流畅体验。</li>
+</ul>
+<p>在以下情况下，Dify 是你的更优选择：</p>
+<ul>
+<li>身份是开发者或企业技术决策者，需要构建复杂、定制化的生产级AI应用（如企业知识库、智能问答系统）。</li>
+<li>对数据隐私、安全性和合规性有高要求，必须进行私有化部署。</li>
+<li>希望拥有对模型、工作流和数据的<strong>完全控制权</strong>，避免被单一生态绑定。</li>
+<li>技术团队有能力进行二次开发：团队中有开发者，希望基于开源代码进行定制开发，或将AI能力通过API集成到现有业务系统中</li>
+</ul>
+<p>简单来说，<strong>求快、求简单、个人/轻量级项目，选Coze；求强、求复杂、企业级/定制化需求，选Dify</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      ©Copyright 2024 AITutorials.CN This website has been reviewed by the review agency. 京ICP备23006137号
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "..", "features": [], "search": "../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+    
+  </body>
+</html>

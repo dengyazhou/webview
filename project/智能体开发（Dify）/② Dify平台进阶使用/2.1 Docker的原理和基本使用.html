@@ -1,0 +1,1582 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../%E2%91%A0%20Dify%E5%B9%B3%E5%8F%B0%E4%BB%8B%E7%BB%8D%E5%92%8C%E5%85%A5%E9%97%A8/1.2Dify%E7%9A%84%E5%85%A5%E9%97%A8%E5%AE%9E%E6%88%98.html">
+      
+      
+        <link rel="next" href="2.2-dify%E6%8E%A5%E5%85%A5%E7%9F%A5%E8%AF%86%E5%BA%93.html">
+      
+      
+      <link rel="icon" href="../img/AI.jpg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.21">
+    
+    
+      
+        <title>2.1 Docker的原理和基本使用 - 智能体开发（Dify）V7.5</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.2a3383ac.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#21-docker" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../index.html" title="智能体开发（Dify）V7.5" class="md-header__button md-logo" aria-label="智能体开发（Dify）V7.5" data-md-component="logo">
+      
+  <img src="../img/AI.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体开发（Dify）V7.5
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              2.1 Docker的原理和基本使用
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="智能体开发（Dify）V7.5" class="md-nav__button md-logo" aria-label="智能体开发（Dify）V7.5" data-md-component="logo">
+      
+  <img src="../img/AI.jpg" alt="logo">
+
+    </a>
+    智能体开发（Dify）V7.5
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    首页
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ① Dify平台介绍和入门
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            ① Dify平台介绍和入门
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E2%91%A0%20Dify%E5%B9%B3%E5%8F%B0%E4%BB%8B%E7%BB%8D%E5%92%8C%E5%85%A5%E9%97%A8/1.1%20Dify%E5%B9%B3%E5%8F%B0%E4%BB%8B%E7%BB%8D.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    1.1 Dify平台介绍
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E2%91%A0%20Dify%E5%B9%B3%E5%8F%B0%E4%BB%8B%E7%BB%8D%E5%92%8C%E5%85%A5%E9%97%A8/1.2Dify%E7%9A%84%E5%85%A5%E9%97%A8%E5%AE%9E%E6%88%98.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    1.2 Dify平台入门实战-大语言模型微调语料构建
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ② Dify平台进阶使用
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            ② Dify平台进阶使用
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    2.1 Docker的原理和基本使用
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="2.1%20Docker%E7%9A%84%E5%8E%9F%E7%90%86%E5%92%8C%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.1 Docker的原理和基本使用
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      一、环境配置的难题
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      二、虚拟机
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、虚拟机">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 什么是虚拟机
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 虚拟机案例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 虚拟机的缺点
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      4 Linux 容器
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      5 拓展： 什么是虚拟化
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      三、Docker是什么
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、Docker是什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 什么是Docker
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 Docker与虚拟机的对比
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      四、Docker核心组件
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、Docker核心组件">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 Docker服务端和客户端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 Docker镜像
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 Docker容器
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      五、Docker的基本使用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、Docker的基本使用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-docker_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 Docker的基本命令
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 Docker的基本命令">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-hello-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.1 Hello World案例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.2 其他常用命令
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 拓展：工作中对docker的使用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 构建一个Docker镜像
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 构建一个Docker镜像">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 准备代码文件
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-dockerfile" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 编辑Dockerfile和忽略文件
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 执行构建
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.4 运行容器
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="2.2-dify%E6%8E%A5%E5%85%A5%E7%9F%A5%E8%AF%86%E5%BA%93.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.2 RAG和知识库
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="2.3-dify%E6%8E%A5%E5%85%A5%E5%A4%96%E9%83%A8%E7%9F%A5%E8%AF%86%E5%BA%93ragflow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    2.3 Dify接入外部知识库
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    ③ Dify平台项目案例
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            ③ Dify平台项目案例
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E2%91%A2%20Dify%E5%B9%B3%E5%8F%B0%E9%A1%B9%E7%9B%AE%E6%A1%88%E4%BE%8B/3.1%20%E6%99%BA%E8%83%BD%E6%B3%95%E5%BE%8B%E5%8A%A9%E6%89%8B.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    3.1 智能法律助手
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      一、环境配置的难题
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      二、虚拟机
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、虚拟机">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 什么是虚拟机
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 虚拟机案例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 虚拟机的缺点
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      4 Linux 容器
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      5 拓展： 什么是虚拟化
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      三、Docker是什么
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、Docker是什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 什么是Docker
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 Docker与虚拟机的对比
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      四、Docker核心组件
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、Docker核心组件">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 Docker服务端和客户端
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 Docker镜像
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 Docker容器
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      五、Docker的基本使用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、Docker的基本使用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-docker_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      1 Docker的基本命令
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 Docker的基本命令">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-hello-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.1 Hello World案例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.2 其他常用命令
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-docker_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      2 拓展：工作中对docker的使用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-docker_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      3 构建一个Docker镜像
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 构建一个Docker镜像">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 准备代码文件
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-dockerfile" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 编辑Dockerfile和忽略文件
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 执行构建
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.4 运行容器
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="21-docker">2.1 Docker的原理和基本使用<a class="headerlink" href="#21-docker" title="Permanent link">&para;</a></h1>
+<h2 id="_1">学习目标<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>了解虚拟机和Docker的区别</li>
+<li>掌握Docker的原理</li>
+<li>掌握Docker的基本命令使用</li>
+<li>掌握Docker的镜像构建</li>
+</ul>
+<h2 id="_2">一、环境配置的难题<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>软件开发过程中，环境配置的一致性是一个普遍存在的挑战。由于目标计算机的运行环境存在差异，开发者难以确保软件能在各种目标机器上正常运行。</p>
+<p>成功运行软件需要满足两个关键条件：正确的操作系统设置，以及准确的库和组件安装。以 Python 应用为例，目标机器不仅需要安装 Python 引擎，还必须正确安装所有依赖包，并可能需要进行特定的环境变量配置。</p>
+<p>当某些遗留模块与当前环境不兼容时，问题会变得尤为复杂。开发者常说的“在我的机器上可以运行”（It works on my machine），其隐含意义是软件在其他环境中很可能无法正常工作。环境配置过程繁琐复杂，每次更换机器都需要重复进行，耗时费力。</p>
+<p>很多人想到，能不能从根本上解决问题，软件可以带环境安装？也就是说，安装的时候，把原始环境一模一样地复制过来。</p>
+<h2 id="_3">二、虚拟机<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>对于“它在我机器上能跑” 这个问题，解决思路就是把软件运行所需的<strong>操作系统片段</strong>、<strong>依赖库</strong>、<strong>配置文件</strong>全部打包成一个“独立盒子”（容器/镜像），这个盒子能在任何支持该技术的机器上“开箱即用”，彻底避免“在我这能跑”的尴尬。 最早的解决方案，就是虚拟机。</p>
+<h3 id="1">1 什么是虚拟机<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<p>虚拟机（virtual machine）就是带环境安装的一种解决方案。它可以在一种操作系统里面运行另一种操作系统，比如在 Windows 系统里面运行 Linux 系统。应用程序对此毫无感知，因为虚拟机看上去跟真实系统一模一样，而对于底层系统来说，虚拟机就是一个普通文件，不需要了就删掉，对其他部分毫无影响。</p>
+<p><img src="../img/image-20251109180140389.png" alt="image-20251109180140389" style="zoom:67%;" /></p>
+<p>接下来以一个形象的例子来对比物理机和虚拟机的区别：</p>
+<p>物理机：</p>
+<ul>
+<li>一个机器里面一个操作系统 - 独立地基，独立花园</li>
+</ul>
+<p><img alt="img" src="../img/xuniji.png" /></p>
+<p>虚拟机：</p>
+<ul>
+<li>一个机器里面多个操作系统 - 共享地基， 共享花园。 但是内部空间是互相隔离的</li>
+</ul>
+<p><img alt="image-20250427181809159" src="../img/image-20250427181809159.png" /></p>
+<p>简单来讲，虚拟机通过把物理机的资源进行分割，安装多个操作系统，多个操作系统互相独立，并独享资源。</p>
+<h3 id="2">2 虚拟机案例<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<p>在Windows系统中，有一个比较出名的虚拟机软件：vmware，它的管理页面如下：</p>
+<p><img src="../img/902397dda144ad345982099949f01bf431adcbef2f28.png" alt="img" style="zoom:60%;" /></p>
+<p>如上图，我们可以看到当前我们在一个windows 10系统中运行了一个vmware软件， 这个vmware软件中又运行着windows xp和windows 8.1两台虚拟机，这里有个几点需要注意：</p>
+<ol>
+<li>vmware运行所在的windows系统是<strong>物理机</strong></li>
+<li>windows xp没有运行，在这种状态下，它只是一个“<strong>镜像文件</strong>”。这个镜像文件只有使用vmware运行的时候，才会转变成一个运行状态的“<strong>虚拟机</strong>”</li>
+<li>windows 8.1虚拟机处在运行状态下， 相当于是跑在windows 10中的一个特殊的软件，运行时，它会占用大量的资源（占用的数量和我们在vmware分配给它的资源量一致）。 而我们进入windows 8.1中使用它的时候， 使用它和使用物理机安装的windows 8.1几乎没有区别。</li>
+</ol>
+<p>vmware属于个人玩家使用的虚拟化软件，且仅对windows环境友好。如果是在服务器进行虚拟化，一般会使用exsi等系统管理物理机，exsi不仅是一个虚拟机管理程序，它本身也是一个操作系统，可以节省资源，并对虚拟化支持更好。</p>
+<h3 id="3">3 虚拟机的缺点<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>虽然用户可以通过虚拟机还原软件的原始环境。但是，这个方案有几个缺点：</p>
+<ol>
+<li>
+<p><strong>资源占用多</strong>： 虚拟机会独占一部分内存和硬盘空间。它运行的时候，其他程序就不能使用这些资源了。哪怕虚拟机里面的应用程序，真正使用的内存只有 1MB，虚拟机依然需要几百 MB 的内存才能运行。</p>
+</li>
+<li>
+<p><strong>冗余步骤多</strong>：虚拟机是完整的操作系统，一些系统级别的操作步骤，往往无法跳过，比如用户登录。</p>
+</li>
+<li>
+<p><strong>启动慢</strong>：启动操作系统需要多久，启动虚拟机就需要多久。可能要等几分钟，应用程序才能真正运行。</p>
+</li>
+</ol>
+<h3 id="4-linux">4 Linux 容器<a class="headerlink" href="#4-linux" title="Permanent link">&para;</a></h3>
+<p>由于虚拟机存在这些缺点，Linux 发展出了另一种虚拟化技术：Linux 容器（Linux Containers，缩写为 LXC）。</p>
+<p><strong>Linux 容器不是模拟一个完整的操作系统，而是对进程进行隔离。</strong>或者说，在正常进程的外面套了一个“壳”。对于容器里面的进程来说，它接触到的各种资源都是虚拟的，从而实现与底层系统的隔离。</p>
+<p>由于容器是进程级别的，相比虚拟机有很多优势：</p>
+<ol>
+<li>
+<p><strong>启动快</strong>：容器里面的应用，直接就是底层系统的一个进程，而不是虚拟机内部的进程。所以，启动容器相当于启动本机的一个进程，而不是启动一个操作系统，速度就快很多。</p>
+</li>
+<li>
+<p><strong>资源占用少</strong>：容器只占用需要的资源，不占用那些没有用到的资源；虚拟机由于是完整的操作系统，不可避免要占用所有资源。另外，多个容器可以共享资源，虚拟机都是独享资源。</p>
+</li>
+<li>
+<p><strong>体积小</strong>：容器只要包含用到的组件即可，而虚拟机是整个操作系统的打包，所以容器文件比虚拟机文件要小很多。</p>
+</li>
+</ol>
+<p>如下图，对比物理机的“独栋别墅”和虚拟机的“楼房”，docker更像是胶囊式公寓：</p>
+<p><img alt="PixPin_2025-11-25_02-09-23" src="../img/PixPin_2025-11-25_02-09-23.png" /></p>
+<p>总之，容器有点像轻量级的虚拟机，能够提供虚拟化的环境，但是成本开销小得多。</p>
+<h3 id="5">5 拓展： 什么是虚拟化<a class="headerlink" href="#5" title="Permanent link">&para;</a></h3>
+<p>在计算机中，虚拟化（英语：Virtualization）是一种资源管理技术，是将计算机的各种实体资源，如：服务器、网络、内存、存储等等，予以抽象、转换后呈现出来，打破实体结构间的不可切割的障碍，使用户可以比原来的组态更好的方式来应用这些资源，这些资源的核心虚拟部分是不受现有资源的架设方式，低于或者物理组态所限制，一般所指的虚拟化资源包括计算能力和资料存储。</p>
+<p>在实际的生产过程中，虚拟化技术主要是用来解决高性能的物理硬件产能过剩和老的硬件产能过低的重用重组，透明化底层物理硬件，从而最大化的利用物理硬件，对资源充分利用。</p>
+<p>虚拟化技术种类很多，例如：软件虚拟化、硬件虚拟化、内存虚拟化、网络虚拟化（vip），桌面虚拟化、服务虚拟化、虚拟机等等。</p>
+<p><strong>虚拟化简单讲，就是把一台物理计算机虚拟成多台逻辑计算机，每个逻辑计算机里面可以运行不同的操作系统，相互不受影响，这样就可以充分利用硬件资源</strong></p>
+<h2 id="docker">三、Docker是什么<a class="headerlink" href="#docker" title="Permanent link">&para;</a></h2>
+<h3 id="1-docker">1 什么是Docker<a class="headerlink" href="#1-docker" title="Permanent link">&para;</a></h3>
+<p>我们前面提到了Linux容器这个概念：<strong>Docker 属于 Linux 容器的一种封装，提供简单易用的容器使用接口。</strong>它是目前最流行的 Linux 容器解决方案。</p>
+<p><img alt="无标题" src="../img/%E6%97%A0%E6%A0%87%E9%A2%98.png" /></p>
+<p>Docker 将应用程序与该程序的依赖，打包在一个文件里面。运行这个文件，就会生成一个虚拟容器。程序在这个虚拟容器里运行，就好像在真实的物理机上运行一样。有了 Docker，就不用担心环境问题。</p>
+<p><img alt="img" src="../img/img.emf.png" /></p>
+<p>总体来说，Docker 的接口相当简单，用户可以方便地创建和使用容器，把自己的应用放入容器。容器还可以进行版本管理、复制、分享、修改，就像管理普通的代码一样。</p>
+<p>Docker 是一个开源的商业产品，有两个版本：社区版（Community Edition，缩写为 CE）和企业版（Enterprise Edition，缩写为 EE）。企业版包含了一些收费服务，个人开发者一般用不到。下面的介绍都针对社区版。</p>
+<h3 id="2-docker">2  Docker与虚拟机的对比<a class="headerlink" href="#2-docker" title="Permanent link">&para;</a></h3>
+<p><strong>什么是虚拟机</strong></p>
+<p>虚拟机是一个计算机系统的仿真，简单来说，虚拟机可以实现在一台物理计算机上模拟多台计算机运行任务。
+操作系统和应用共享一台或多台主机(集群)的硬件资源，每台VM有自己的OS，硬件资源是虚拟化的。管理程序(hypervisor)负责创建和运行VM，它连接了硬件资源和虚拟机，完成server的虚拟化。
+由于虚拟化技术和云服务的出现，IT部门通过部署VM可以可减少cost提高效率。</p>
+<p><img alt="image-20250427181922388" src="../img/image-20250427181922388.png" /></p>
+<p>VMs也消耗大量系统资源，每个VM不仅运行一个OS的完整copy并且需要所有硬件的虚拟化copy，这消耗大量RAM和CPU。相比单独计算机，VM是比较经济的，但对于一些应用VM是过度浪费的，需要容器。</p>
+<p><strong>什么是容器</strong></p>
+<p>容器是将操作系统虚拟化，这与VM虚拟化一个完整的计算机有所不同。
+ 容器是在操作系统之上，每个容器共享OS内核，执行文件和库等。共享的组件是<strong>只读</strong>的，通过共享OS资源能够减少复现OS的代码，意味着一台server仅安装一个OS可以运行多个任务。容器是非常轻量的，仅仅<strong>MB</strong>水平并且几秒即可启动。相比容器，VM需要几分钟启动，并且大小也大很多。
+ 与VM相比，容器仅需OS、支撑程序和库文件便可运行应用，这意味你可以在同一个server上相比VM运行2-3倍多的应用，并且，容器能帮助创建一个可移植的，一致的开发测试部署环境。</p>
+<p><img alt="image-20250427181909472" src="../img/image-20250427181909472.png" /></p>
+<p><strong>小结：</strong></p>
+<table>
+<thead>
+<tr>
+<th><strong>特性</strong></th>
+<th><strong>虚拟机</strong></th>
+<th><strong>容器</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隔离级别</td>
+<td>操作系统级</td>
+<td>进程级</td>
+</tr>
+<tr>
+<td>隔离策略</td>
+<td>运行于Hypervisor上</td>
+<td>直接运行在宿主机内核中</td>
+</tr>
+<tr>
+<td>系统资源</td>
+<td>5-15%</td>
+<td>0-5%</td>
+</tr>
+<tr>
+<td>启动速度</td>
+<td>慢，分钟级</td>
+<td>快，秒级</td>
+</tr>
+<tr>
+<td>占用磁盘空间</td>
+<td>非常大，GB-TB级</td>
+<td>小，KB-MB甚至KB级</td>
+</tr>
+<tr>
+<td>并发性</td>
+<td>一台宿主机十几个，最多几十个</td>
+<td>上百个，甚至上百上千个</td>
+</tr>
+<tr>
+<td>高可用策略</td>
+<td>备份、容灾、迁移</td>
+<td>弹性、负载、动态</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论：</strong></p>
+<p>与传统的虚拟化相比，Docker优势体现在启动速度快，占用体积小。</p>
+<h2 id="docker_1">四、Docker核心组件<a class="headerlink" href="#docker_1" title="Permanent link">&para;</a></h2>
+<h3 id="1-docker_1">1 Docker服务端和客户端<a class="headerlink" href="#1-docker_1" title="Permanent link">&para;</a></h3>
+<p><strong>Docker</strong><strong> 是一个客户端-服务端（C/S）架构程序</strong>，Docker客户端只需要向Docker服务端或者守护进程发出请求，服务端或者守护进程完成所有工作返回结果，Docker提供了一个命令行工具Docker以及一整套的<strong>Restful API</strong>，可以在同一台宿主机器上运行Docker守护进程或者客户端，也可以从本地的Docker客户端连接到运行在另一台宿主机上的远程Docker守护进程</p>
+<p>docker引擎是一个c/s结构的应用，主要组件见下图：</p>
+<p>Docker使用C/S架构，Client 通过接口与Server进程通信实现容器的构建，运行和发布。client和server可以运行在同一台集群，也可以通过跨主机实现远程通信。</p>
+<p><img alt="IMG_256" src="../img/IMG_256.jpeg" /></p>
+<h3 id="2-docker_1">2 Docker镜像<a class="headerlink" href="#2-docker_1" title="Permanent link">&para;</a></h3>
+<p>Docker 镜像（Image）就是一个只读的模板。例如：一个镜像可以包含一个<strong>完整的操作系统环境</strong>，里面仅安装了 Apache 或用户需要的其它<strong>应用程序</strong>。镜像可以用来创建 Docker 容器，一个镜像可以创建很多容器。<strong>Docker</strong> <strong>提供了一个很简单的机制来创建镜像或者更新现有的镜像，用户甚至可以直接从其他人那里下载一个已经做好的镜像来直接使用</strong>。</p>
+<p>镜像（Image）就是一堆只读层（read-only layer）的统一视角，也许这个定义有些难以理解，看看下面这张图：</p>
+<p><img alt="无标题" src="../img/docker%E9%95%9C%E5%83%8F.png" /></p>
+<p>右边我们看到了多个<strong>只读层</strong>，它们重叠在一起。除了最下面一层，其它层都会有一个指针指向下一层。这些层是Docker内部的实现细节，并且能够在docker宿主机的文件系统上访问到。统一文件系统（Union File System）技术能够将不同的层整合成一个文件系统，为这些层提供了一个统一的视角，这样就隐藏了多层的存在，在用户的角度看来，只存在一个文件系统。</p>
+<h3 id="3-docker">3  Docker容器<a class="headerlink" href="#3-docker" title="Permanent link">&para;</a></h3>
+<p>Docker 利用容器（Container）来运行应用。容器是从镜像创建的<strong>运行实例</strong>。它可以被<strong>启动、开始、停止、删除</strong>。每个容器都是相互隔离的、保证安全的平台。</p>
+<p><strong>可以把容器看做是一个简易版的 Linux 环境</strong>（包括root用户权限、进程空间、用户空间和网络空间等）和运行在其中的应用程序。</p>
+<p>创建Container首先要有Image，也就是说Container是通过image创建的。</p>
+<p>Container是在原先的Image之上新加的一层，称作<strong>Container layer</strong>，这一层是可读可写的（Image是只读的）。</p>
+<p>在面向对象的编程语言中，有类跟对象的概念。类是抽象的，对象是类的具体实现。Image跟Container可以类比面向对象中的类跟对象，Image就相当于抽象的类，Container就相当于具体实例化的对象。</p>
+<p>Image跟Container的职责区别：<strong>Image</strong>负责APP的存储和分发，Container负责运行APP。</p>
+<p><img alt="无标题" src="../img/Docker%E5%AE%B9%E5%99%A8.png" /></p>
+<p>最终，我们总结一下镜像和容器的关系：</p>
+<ul>
+<li>镜像：完整操作系统 + 需要运行的程序 所组成的一个文件</li>
+<li>容器：运行起来的文件</li>
+</ul>
+<h2 id="docker_2">五、Docker的基本使用<a class="headerlink" href="#docker_2" title="Permanent link">&para;</a></h2>
+<h3 id="1-docker_2">1 Docker的基本命令<a class="headerlink" href="#1-docker_2" title="Permanent link">&para;</a></h3>
+<h4 id="11-hello-world">1.1 Hello World案例<a class="headerlink" href="#11-hello-world" title="Permanent link">&para;</a></h4>
+<p>下面，我们通过最简单的 image 文件"<a href="https://link.juejin.cn?target=https%3A%2F%2Fhub.docker.com%2Fr%2Flibrary%2Fhello-world%2F">hello world"</a>，感受一下 Docker。</p>
+<p>首先，运行下面的命令，将 image 文件从仓库抓取到本地。</p>
+<p><code>shell
+docker pull library/hello-world</code></p>
+<p>上面代码中，<code>docker image pull</code>是抓取 image 文件的命令。<code>library/hello-world</code>是 image 文件在仓库里面的位置，其中<code>library</code>是 image 文件所在的组，<code>hello-world</code>是 image 文件的名字。</p>
+<p>由于 Docker 官方提供的 image 文件，都放在<a href="https://link.juejin.cn?target=https%3A%2F%2Fhub.docker.com%2Fr%2Flibrary%2F"><code>library</code></a>组里面，所以它的是默认组，可以省略。因此，上面的命令可以写成下面这样。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">docker</span><span class="w"> </span><span class="n">pull</span><span class="w"> </span><span class="n">hello</span><span class="o">-</span><span class="n">world</span>
+</code></pre></div>
+<p>抓取成功以后，就可以在本机看到这个 image 文件了。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>images
+</code></pre></div>
+<p><img alt="PixPin_2025-11-26_17-08-38" src="img/PixPin_2025-11-26_17-08-38.png" /></p>
+<p>现在，运行这个 image 文件。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>run<span class="w"> </span>hello-world
+</code></pre></div>
+<p><code>docker run</code>命令会从 image 文件，生成一个正在运行的容器实例。</p>
+<p>注意，<code>docker run</code>命令具有自动抓取 image 文件的功能。如果发现本地没有指定的 image 文件，就会从仓库自动抓取。因此，前面的<code>docker image pull</code>命令并不是必需的步骤。</p>
+<p>如果运行成功，你会在屏幕上读到下面的输出。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>run<span class="w"> </span>hello-world
+</code></pre></div>
+<p>输出这段提示以后，<code>hello world</code>就会停止运行，容器自动终止。</p>
+<p><img src="../img/image-20251109220251526.png" alt="image-20251109220251526" style="zoom:67%;" /></p>
+<p>对于那些不会自动终止的容器，必须使用以下命令命令手动终止。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker kill <span class="cm">[containID]</span>
+</code></pre></div>
+<h4 id="12">1.2 其他常用命令<a class="headerlink" href="#12" title="Permanent link">&para;</a></h4>
+<p>除hello world中的案例以外，在实际工作中，以下命令我们也会常用以下容器运维命令：</p>
+<p>列出容器：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 列出本机正在运行的容器</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>ps<span class="w"> </span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># 列出本机所有容器，包括终止运行的容器</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>ps<span class="w"> </span>--all
+</code></pre></div>
+<p>查看容器中的日志：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>logs<span class="w"> </span><span class="o">[</span>containID<span class="o">]</span>
+</code></pre></div>
+<p>在运行中的容器内执行命令</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span><span class="nb">exec</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># 常用：</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span><span class="o">[</span>containID<span class="o">]</span><span class="w"> </span>/bin/bash
+</code></pre></div>
+<p>docker的命令种类繁多，在这里我们仅介绍最基础，最常用的。因为我们的目标是成为一名大模型开发工程师或算法工程师，对于docker的高级用法，比如卷、网络等在实际工作中往往由运维负责，我们在这里不做赘述。</p>
+<h3 id="2-docker_2">2 拓展：工作中对docker的使用<a class="headerlink" href="#2-docker_2" title="Permanent link">&para;</a></h3>
+<p>通过前面的学习，我们了解了怎么下载公开的镜像并使用已经打包并进行部署运行，以及常用的命令，在实际工作中，整体流程会略有不同。</p>
+<p>首先是打镜像部分（具体怎么打，我们下个小结会讲），业务代码打包的镜像也不可能公开放到公网上，所以在实际工作中， 我们往往会把镜像推到一个<strong>私有镜像仓库中</strong> 。这个流程我们往往在本机或者开发机进行，执行一个 docker push 即可完成。</p>
+<p>在部署我们写好的代码（一般是后端服务的形态）的时候，一般来讲我们都是</p>
+<p><img alt="Docker镜像的打包和路径的映射关系 (2)" src="../img/Docker%E9%95%9C%E5%83%8F%E7%9A%84%E6%89%93%E5%8C%85%E5%92%8C%E8%B7%AF%E5%BE%84%E7%9A%84%E6%98%A0%E5%B0%84%E5%85%B3%E7%B3%BB%20%282%29.jpg" /></p>
+<p>这部分内容提供给同学们作为拓展内容，目的是了解在实际工作中的工作流程，了解即可，不需要死记硬背。</p>
+<h3 id="3-docker_1">3 构建一个Docker镜像<a class="headerlink" href="#3-docker_1" title="Permanent link">&para;</a></h3>
+<h4 id="31">3.1 准备代码文件<a class="headerlink" href="#31" title="Permanent link">&para;</a></h4>
+<p>完整的项目目录结构如下：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">flask</span><span class="o">-</span><span class="n">blog</span><span class="o">-</span><span class="n">app</span><span class="o">/</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="err">│</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="err">├──</span> <span class="n">app</span><span class="o">.</span><span class="n">py</span>                 <span class="c1"># Flask主应用</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="err">├──</span> <span class="n">requirements</span><span class="o">.</span><span class="n">txt</span>       <span class="c1"># Python依赖</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="err">├──</span> <span class="n">Dockerfile</span>            <span class="c1"># Docker构建配置</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="err">├──</span> <span class="o">.</span><span class="n">dockerignore</span>         <span class="c1"># Docker忽略文件</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="err">│</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="err">├──</span> <span class="n">templates</span><span class="o">/</span>            <span class="c1"># HTML模板目录</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="err">└──</span> <span class="n">index</span><span class="o">.</span><span class="n">html</span>
+</code></pre></div>
+<p>我们先安装环境，并在本地执行</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>dify-xa1<span class="w"> </span><span class="nv">python</span><span class="o">==</span><span class="m">3</span>.12.7
+</code></pre></div>
+<p>启动app.py以后，访问：http://localhost:5000，页面如下：</p>
+<p><img src="../img/image-20251109231434216.png" alt="image-20251109231434216" style="zoom:67%;" /></p>
+<h4 id="32-dockerfile">3.2 编辑Dockerfile和忽略文件<a class="headerlink" href="#32-dockerfile" title="Permanent link">&para;</a></h4>
+<p>Dockerfile  是 Docker 技术的核心组成部分之一，它是一个文本文件，里面包含了一系列用于<strong>自动化构建 Docker 镜像的指令</strong>。你可以把它理解为一份详细的“施工图纸”，Docker 引擎通过读取这份图纸，就能一步步地自动组装出一个可以直接运行应用程序的镜像。</p>
+<p>注意：以下内容不需要强行记忆，在实际工作中，<strong>我们往往会借助使用文档和大模型编写以下文件</strong>，以及基于公司已有的Dockerfile（可能包含公司要求的一些规范）进行修改。</p>
+<p>请同学们把重点放到整体的流程的理解上：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># 使用官方Python精简镜像作为基础</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12.7-slim</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c"># 设置元数据</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">LABEL</span><span class="w"> </span><span class="nv">version</span><span class="o">=</span><span class="s2">&quot;1.0&quot;</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="k">LABEL</span><span class="w"> </span><span class="nv">description</span><span class="o">=</span><span class="s2">&quot;Simple Flask Blog API&quot;</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c"># 设置环境变量</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">PYTHONUNBUFFERED</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="nv">FLASK_ENV</span><span class="o">=</span>production<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span><span class="nv">FLASK_DEBUG</span><span class="o">=</span>False
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c"># 设置工作目录</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c"># 安装系统依赖并清理缓存（合并RUN指令以减少镜像层数）</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="k">RUN</span><span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>--no-install-recommends<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">    </span>gcc<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>/var/lib/apt/lists/*<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>clean
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="c"># 复制依赖文件并安装Python依赖</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="k">COPY</span><span class="w"> </span>requirements.txt<span class="w"> </span>.
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>
+<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="c"># 复制应用代码</span>
+<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="k">COPY</span><span class="w"> </span>.<span class="w"> </span>.
+<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a>
+<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="c"># 创建非root用户运行应用（增强安全性）</span>
+<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="k">RUN</span><span class="w"> </span>groupadd<span class="w"> </span>-r<span class="w"> </span>flaskgroup<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>useradd<span class="w"> </span>-r<span class="w"> </span>-g<span class="w"> </span>flaskgroup<span class="w"> </span>flaskuser
+<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="k">RUN</span><span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>flaskuser:flaskgroup<span class="w"> </span>/app
+<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="k">USER</span><span class="w"> </span><span class="s">flaskuser</span>
+<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>
+<a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a><span class="c"># 暴露端口</span>
+<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a><span class="k">EXPOSE</span><span class="w"> </span><span class="s">5000</span>
+<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a>
+<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a><span class="c"># 健康检查</span>
+<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a><span class="k">HEALTHCHECK</span><span class="w"> </span>--interval<span class="o">=</span>30s<span class="w"> </span>--timeout<span class="o">=</span>10s<span class="w"> </span>--start-period<span class="o">=</span>5s<span class="w"> </span>--retries<span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a><span class="w">    </span>CMD<span class="w"> </span>curl<span class="w"> </span>-f<span class="w"> </span>http://localhost:5000/health<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a>
+<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a>
+<a id="__codelineno-10-43" name="__codelineno-10-43" href="#__codelineno-10-43"></a><span class="c"># 设置容器启动命令[6](@ref)</span>
+<a id="__codelineno-10-44" name="__codelineno-10-44" href="#__codelineno-10-44"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;python&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;app.py&quot;</span><span class="p">]</span>
+</code></pre></div>
+<p>常见指令如下：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">指令</th>
+<th style="text-align: left;">说明</th>
+<th style="text-align: left;">示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>FROM</code></strong></td>
+<td style="text-align: left;"><strong>指定基础镜像</strong>，必须是 Dockerfile 的第一条有效指令（除了一些解析器指令）</td>
+<td style="text-align: left;"><code>FROM python:3.9-slim</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>RUN</code></strong></td>
+<td style="text-align: left;"><strong>在构建过程中执行命令</strong>，用于安装软件包、创建目录等</td>
+<td style="text-align: left;"><code>RUN apt-get update &amp;&amp; apt-get install -y git</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>COPY</code></strong></td>
+<td style="text-align: left;">将文件或目录从构建上下文复制到镜像中</td>
+<td style="text-align: left;"><code>COPY ./app /usr/src/app</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ADD</code></strong></td>
+<td style="text-align: left;">功能类似 <code>COPY</code>，但源文件可以是 URL，如果是本地压缩文件还会自动解压（更推荐使用 <code>COPY</code>进行普通文件复制）</td>
+<td style="text-align: left;"><code>ADD https://example.com/file.tar.gz /opt/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>CMD</code></strong></td>
+<td style="text-align: left;"><strong>指定容器启动时默认执行的命令</strong>。Dockerfile 中可以有多个 <code>CMD</code>，但只有最后一个生效。<code>docker run</code>的命令行参数会覆盖</td>
+<td style="text-align: left;"><code>CMD ["python", "app.py"]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ENTRYPOINT</code></strong></td>
+<td style="text-align: left;">也用于指定容器启动时运行的命令，但不会被 <code>docker run</code>的命令行参数覆盖，而是将这些参数作为其本身的参数</td>
+<td style="text-align: left;"><code>ENTRYPOINT ["nginx", "-c"]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>EXPOSE</code></strong></td>
+<td style="text-align: left;"><strong>声明容器运行时监听的网络端口</strong>，这只是一个文档性说明，并不会自动进行端口映射</td>
+<td style="text-align: left;"><code>EXPOSE 80</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ENV</code></strong></td>
+<td style="text-align: left;"><strong>设置环境变量</strong>，这个变量在构建阶段和容器运行时都可用</td>
+<td style="text-align: left;"><code>ENV NODE_ENV production</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>WORKDIR</code></strong></td>
+<td style="text-align: left;"><strong>设置后续指令（如 <code>RUN</code>, <code>CMD</code>）的工作目录</strong>。如果目录不存在则会创建</td>
+<td style="text-align: left;"><code>WORKDIR /app</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>USER</code></strong></td>
+<td style="text-align: left;"><strong>指定运行后续指令以及运行容器时的用户名或 UID</strong>，有助于提高安全性</td>
+<td style="text-align: left;"><code>USER nobody</code></td>
+</tr>
+</tbody>
+</table>
+<p>忽略文件：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="o">.</span><span class="n">git</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="o">.</span><span class="n">gitignore</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">README</span><span class="o">.</span><span class="n">md</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="o">.</span><span class="n">env</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="o">*.</span><span class="n">pyc</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">__pycache__</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="o">*.</span><span class="n">log</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="n">Dockerfile</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="o">.</span><span class="n">dockerignore</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="n">venv</span><span class="o">/</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="n">env</span><span class="o">/</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="o">.</span><span class="n">venv</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="o">.</span><span class="n">coverage</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="n">htmlcov</span><span class="o">/</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="o">.</span><span class="n">pytest_cache</span><span class="o">/</span>
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="o">.</span><span class="n">coverage</span><span class="o">.*</span>
+</code></pre></div>
+<h4 id="33">3.3 执行构建<a class="headerlink" href="#33" title="Permanent link">&para;</a></h4>
+<p>执行以下命令：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># 构建镜像</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>flask-blog-app<span class="w"> </span>.
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># 或者指定标签</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>flask-blog-app:1.0<span class="w"> </span>.
+</code></pre></div>
+<p>docker build的原理：</p>
+<p><img alt="image-20251204181239889" src="img/image-20251204181239889.png" /></p>
+<p>构建过程如下：</p>
+<p><img alt="image-20251109230416364" src="../img/image-20251109230416364.png" /></p>
+<p>构建完毕后，执行docker images，可以看到镜像已经被放到了本地docker中</p>
+<p><img alt="image-20251109232127944" src="../img/image-20251109232127944.png" /></p>
+<h4 id="34">3.4 运行容器<a class="headerlink" href="#34" title="Permanent link">&para;</a></h4>
+<p>执行以下命令运行容器：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># 基本运行</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">5000</span>:5000<span class="w"> </span>--name<span class="w"> </span>blog-app<span class="w"> </span>flask-blog-app
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># 带环境变量运行</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">5000</span>:5000<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">FLASK_DEBUG</span><span class="o">=</span>False<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">FLASK_PORT</span><span class="o">=</span><span class="m">5000</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">  </span>--name<span class="w"> </span>blog-app<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">  </span>flask-blog-app
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1"># 使用不同的主机端口</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:5000<span class="w"> </span>--name<span class="w"> </span>blog-app<span class="w"> </span>flask-blog-app
+</code></pre></div>
+<p>或者通过docker-compose运行</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;3.8&#39;</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nt">services</span><span class="p">:</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="nt">flask-app</span><span class="p">:</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;5000:5000&quot;</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">FLASK_ENV=production</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">FLASK_DEBUG=False</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./logs:/app/logs</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;CMD&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;curl&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;-f&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;http://localhost:5000/health&quot;</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40s</span>
+</code></pre></div>
+<p>docker-compose：</p>
+<ol>
+<li>进入docker-compose.yaml所在的目录</li>
+<li>创建或修改.env（环境变量所在的目录）</li>
+<li>运行docker compose up -d ，docker会自动在当前目录下下载.env文件作为环境变量，然后执行docker-compose.yaml中部署操作</li>
+</ol>
+<p>启动后，访问：http://localhost:5000 ，若页面和3.1中一致，说明已经成功启动。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      ©Copyright 2024 AITutorials.CN This website has been reviewed by the review agency. 京ICP备23006137号
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "..", "features": [], "search": "../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+    
+  </body>
+</html>
